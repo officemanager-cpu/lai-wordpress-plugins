@@ -4,6 +4,17 @@ All notable changes to this plugin. Versions follow [semantic versioning](https:
 
 > **Note:** This history was reconstructed from the 1.4.0 code when the plugin was first put in git (2026-11-24). Version 1.4.0 is exact. The contents of 1.0.0–1.3.0 are a best reading of the code, and their dates aren't known. Please correct any entry that's wrong.
 
+## [1.4.9] – 2026-11-28
+
+### Added
+- **Update now** button on the Meeting Updates list, for **administrators only**. It starts the Claude scheduled task that copies submissions into the sheets and refreshes the officer lists, without waiting for the nightly run. It uses the scheduled task's API trigger (`POST https://api.anthropic.com/v1/claude_code/routines/trig_…/fire`, experimental).
+  - A plain message says whether the update **started** or **didn't start**, and why: no connection, key not accepted, task paused, too many starts this hour, and so on. The panel shows when the last update was requested and by whom (first name only), with a link to see the run in Claude.
+  - **One click per 5 minutes.** The button is disabled until then and says when it can be used again. A lock row (`lai_mu_fire_lock`, written with `add_option`) stops two clicks that arrive together.
+  - The request sends only the text "Started from the website button." No member names, phone numbers, emails or addresses are sent.
+  - Protected by a WordPress nonce and a `manage_options` check. Editors who aren't administrators don't see it.
+- **Settings › Update now button**: **Scheduled task Fire URL** (only `https://api.anthropic.com/v1/claude_code/routines/trig_…/fire` is accepted) and **Scheduled task key** (`lai_mu_fire_url`, `lai_mu_fire_token`; neither is offered over the REST API). The key box is always empty. Once saved, the key shows only as "Saved, ending in ••••abcd". A blank box keeps it, and a "Remove the saved key" box clears it. The key is never sent to a browser.
+- The Settings page now shows WordPress's "Settings saved" and error messages.
+
 ## [1.4.8] – 2026-11-25
 
 ### Changed

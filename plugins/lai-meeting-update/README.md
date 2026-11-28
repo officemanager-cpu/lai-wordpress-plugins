@@ -1,6 +1,6 @@
 # LAI Meeting Update Form
 
-**Version 1.4.8** · Requires WordPress with the [12 Step Meeting List](https://wordpress.org/plugins/12-step-meeting-list/) (TSML) plugin · GPL-2.0-or-later
+**Version 1.4.9** · Requires WordPress with the [12 Step Meeting List](https://wordpress.org/plugins/12-step-meeting-list/) (TSML) plugin · GPL-2.0-or-later
 
 This plugin gives A.A. groups in the Lancaster Area Intergroup an easy online way to tell the office about a new meeting, or about changes to an existing meeting and its officers. It also gives the office a tool for printing a filled-in paper **Group Information Change Form** for any meeting.
 
@@ -44,6 +44,16 @@ Each submission:
 ### 4. Officer initials on file: `lai_mu_roster`
 
 A private custom post type with one item. Its `lai_mu_roster` meta holds a JSON list of `{name, day, time, sec, tre}`, with **names as first name + last initial only**. A Claude scheduled task refreshes it from the office's sheet every hour, 8 AM–10 PM. The form matches each meeting by normalized name and day, and by time if needed. It shows Secretary and Treasurer as "On file: …". The server runs every name through `lai_mu_short_name()` again before sending, so even a full name in the data would only reach the public page as "First L.".
+
+### 4b. "Update now" button (administrators only)
+
+At the top of the Meeting Updates list, administrators see an **Update now** button. It starts the Claude scheduled task that copies new submissions into the Google Sheets and refreshes the officer lists, right away instead of at the nightly run. The panel says whether the update started, when the last one was requested, and by whom (first name only). After a click, the button rests for 5 minutes.
+
+To set it up:
+1. At claude.ai/code/routines, open the scheduled task, choose **Edit**, add an **API** trigger, copy the **Fire URL**, and click **Generate token**. The token is shown once.
+2. In WordPress, go to **Meeting Updates › Settings › Update now button**, paste both, and save.
+
+The key is stored in the site's options. It is never sent to a browser and shows only as "Saved, ending in ••••abcd". It can only start that one task. The request sends only "Started from the website button.", with no member details.
 
 ### 5. Office tool: `[lai_group_change_form]`
 
