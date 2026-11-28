@@ -2,7 +2,7 @@
 /**
  * Plugin Name: LAI Meeting Update Form
  * Description: A step-by-step form for groups to update their meeting details and officers (Secretary, Treasurer, IGR, GSR), or add a new meeting. Groups find their meeting by typing its name; the list comes from 12 Step Meeting List (read-only, never changed). Submissions are kept private under "Meeting Updates" in the dashboard and emailed to the office. Use the [lai_meeting_update] shortcode.
- * Version: 1.4.8
+ * Version: 1.4.9
  * Author: Lancaster Area Intergroup
  * License: GPL-2.0-or-later
  * Text Domain: lai-meeting-update
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'LAI_MU_VERSION', '1.4.8' );
+define( 'LAI_MU_VERSION', '1.4.9' );
 define( 'LAI_MU_HOURLY_LIMIT', 60 ); // Submissions allowed per clock hour from one connection.
 define( 'LAI_MU_CPT', 'lai_mtg_update' );
 
@@ -295,6 +295,27 @@ add_action(
 				)
 			);
 		}
+		// "Update now" button: the scheduled task's Fire URL and its key. Never offered over the REST API.
+		register_setting(
+			'lai_mu',
+			'lai_mu_fire_url',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => 'lai_mu_clean_fire_url',
+				'default'           => '',
+				'show_in_rest'      => false,
+			)
+		);
+		register_setting(
+			'lai_mu',
+			'lai_mu_fire_token',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => 'lai_mu_clean_fire_token',
+				'default'           => '',
+				'show_in_rest'      => false,
+			)
+		);
 	}
 );
 
@@ -345,7 +366,9 @@ add_action(
 );
 
 function lai_mu_settings_page() {
-	echo '<div class="wrap"><h1>Meeting Update Settings</h1><form method="post" action="options.php">';
+	echo '<div class="wrap"><h1>Meeting Update Settings</h1>';
+	settings_errors();
+	echo '<form method="post" action="options.php">';
 	settings_fields( 'lai_mu' );
 	echo '<table class="form-table"><tr><th scope="row"><label for="lai_mu_office_email">Send notices to</label></th><td>';
 	echo '<input type="email" class="regular-text" id="lai_mu_office_email" name="lai_mu_office_email" value="' . esc_attr( get_option( 'lai_mu_office_email', '' ) ) . '" placeholder="' . esc_attr( get_option( 'admin_email' ) ) . '">';
@@ -356,9 +379,239 @@ function lai_mu_settings_page() {
 		echo '<p class="description">' . esc_html( $f[1] ) . ' Paste the sheet\'s address from your browser. It shows as a button on the Meeting Updates list and on each submission.</p></td></tr>';
 	}
 	echo '</table>';
+
+	// "Update now" button settings.
+	$token = (string) get_option( 'lai_mu_fire_token', '' );
+	echo '<h2>Update now button</h2>';
+	echo '<p>The <strong>Update now</strong> button on the Meeting Updates list starts the Claude scheduled task that copies submissions into the sheets, without waiting for its nightly run. At claude.ai/code/routines, open the task, choose <strong>Edit</strong>, add an <strong>API</strong> trigger, copy its Fire URL and generate a token. Paste both here.</p>';
+	echo '<table class="form-table"><tr><th scope="row"><label for="lai_mu_fire_url">Scheduled task Fire URL</label></th><td>';
+	echo '<input type="url" class="large-text code" id="lai_mu_fire_url" name="lai_mu_fire_url" value="' . esc_attr( get_option( 'lai_mu_fire_url', '' ) ) . '" placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire">';
+	echo '<p class="description">Starts with https://api.anthropic.com/v1/claude_code/routines/trig_ and ends with /fire.</p></td></tr>';
+	echo '<tr><th scope="row"><label for="lai_mu_fire_token">Scheduled task key</label></th><td>';
+	// The saved key is never printed into the page: the box is always empty.
+	echo '<input type="password" class="regular-text code" id="lai_mu_fire_token" name="lai_mu_fire_token" value="" autocomplete="new-password" spellcheck="false" placeholder="' . esc_attr( '' !== $token ? 'Leave blank to keep the saved key' : 'sk-ant-oat01-…' ) . '">';
+	if ( '' !== $token ) {
+		echo '<p><strong>Saved</strong>, ending in <code>••••' . esc_html( substr( $token, -4 ) ) . '</code>. Paste a new key to replace it. ';
+		echo '<label><input type="checkbox" name="lai_mu_fire_token_remove" value="1"> Remove the saved key</label></p>';
+	} else {
+		echo '<p class="description">Not saved yet.</p>';
+	}
+	echo '<p class="description">The key stays on the website. It is never sent to anyone\'s browser and is shown here only by its last 4 characters. It can only start this one task.</p></td></tr>';
+	echo '</table>';
+
 	submit_button();
 	echo '</form></div>';
 }
+
+/* ------------------------------------------------------------------
+ * "Update now": start the Claude scheduled task from the Meeting Updates list (administrators only)
+ * ------------------------------------------------------------------ */
+define( 'LAI_MU_FIRE_LOCK', 300 ); // One click per 5 minutes (300 seconds).
+
+/** Only a Claude scheduled-task Fire URL is kept. */
+function lai_mu_clean_fire_url( $url ) {
+	$url = trim( (string) $url );
+	return preg_match( '#^https://api\.anthropic\.com/v1/claude_code/routines/trig_[A-Za-z0-9]+/fire$#', $url ) ? $url : '';
+}
+
+/** A blank box keeps the saved key; the "Remove" box clears it. */
+function lai_mu_clean_fire_token( $token ) {
+	if ( ! empty( $_POST['lai_mu_fire_token_remove'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- options.php has checked the settings nonce.
+		return '';
+	}
+	$token = preg_replace( '/\s+/', '', (string) $token );
+	if ( '' === $token ) {
+		return (string) get_option( 'lai_mu_fire_token', '' );
+	}
+	if ( ! preg_match( '/^sk-ant-[A-Za-z0-9_\-]{10,}$/', $token ) ) {
+		add_settings_error( 'lai_mu_fire_token', 'lai_mu_bad_token', 'That doesn\'t look like a scheduled task key (they start with sk-ant-). The saved key was kept.' );
+		return (string) get_option( 'lai_mu_fire_token', '' );
+	}
+	return $token;
+}
+
+/** Seconds until the button can be used again (0 = ready). */
+function lai_mu_fire_wait() {
+	$until = (int) get_option( 'lai_mu_fire_lock', 0 );
+	return max( 0, $until - time() );
+}
+
+/**
+ * Take the 5-minute lock. add_option() fails if the row already exists, so two clicks
+ * arriving together can't both get through.
+ */
+function lai_mu_fire_take_lock() {
+	$until = (int) get_option( 'lai_mu_fire_lock', 0 );
+	if ( $until && $until <= time() ) {
+		delete_option( 'lai_mu_fire_lock' );
+	}
+	return add_option( 'lai_mu_fire_lock', time() + LAI_MU_FIRE_LOCK, '', false );
+}
+
+/** First name of a WordPress user, for "requested by". */
+function lai_mu_first_name( $user_id ) {
+	$u = get_userdata( (int) $user_id );
+	if ( ! $u ) {
+		return '';
+	}
+	$name = trim( (string) $u->first_name );
+	if ( '' === $name ) {
+		$parts = preg_split( '/\s+/', trim( (string) $u->display_name ) );
+		$name  = $parts ? $parts[0] : '';
+	}
+	return $name;
+}
+
+/** Start the scheduled task. Returns array( 'ok' => bool, 'message' => string, 'session' => url ). */
+function lai_mu_fire_task() {
+	$url   = lai_mu_clean_fire_url( get_option( 'lai_mu_fire_url', '' ) );
+	$token = (string) get_option( 'lai_mu_fire_token', '' );
+	if ( '' === $url || '' === $token ) {
+		return array(
+			'ok'      => false,
+			'message' => 'The scheduled task\'s address and key aren\'t set up yet. Add them in Meeting Updates › Settings.',
+		);
+	}
+	$res = wp_remote_post(
+		$url,
+		array(
+			'timeout'    => 20,
+			'user-agent' => 'LAI Meeting Update Form/' . LAI_MU_VERSION,
+			'headers'    => array(
+				'Authorization'     => 'Bearer ' . $token,
+				'anthropic-version' => '2023-06-01',
+				'anthropic-beta'    => 'experimental-cc-routine-2026-04-01',
+				'Content-Type'      => 'application/json',
+			),
+			// No member names, phone numbers, emails or addresses: just where the run came from.
+			'body'       => wp_json_encode( array( 'text' => 'Started from the website button.' ) ),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return array(
+			'ok'      => false,
+			'message' => 'The website couldn\'t reach Claude just now. Please try again in a few minutes.',
+		);
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	if ( 200 === $code && is_array( $body ) && isset( $body['type'] ) && 'routine_fire' === $body['type'] ) {
+		$session = isset( $body['claude_code_session_url'] ) ? esc_url_raw( (string) $body['claude_code_session_url'] ) : '';
+		return array(
+			'ok'      => true,
+			'message' => 'The update has started. New submissions usually reach the sheets within a few minutes, and the usual email follows.',
+			'session' => 0 === strpos( $session, 'https://claude.ai/' ) ? $session : '',
+		);
+	}
+	$plain = array(
+		400 => 'Claude didn\'t accept the request. The scheduled task may be paused; check it at claude.ai/code/routines.',
+		401 => 'The saved key wasn\'t accepted. Generate a new key for the task at claude.ai/code/routines and paste it in Settings.',
+		403 => 'This Claude account isn\'t allowed to start scheduled tasks this way.',
+		404 => 'Claude couldn\'t find that scheduled task. Check the Fire URL in Settings.',
+		429 => 'The task has been started too many times this hour. Please wait a while and try again.',
+	);
+	return array(
+		'ok'      => false,
+		'message' => isset( $plain[ $code ] ) ? $plain[ $code ] : 'Claude\'s service is busy or had a problem (error ' . $code . '). Please try again in a few minutes.',
+	);
+}
+
+/* The button's form posts here. Administrators only, with a nonce. */
+add_action(
+	'admin_post_lai_mu_update_now',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Sorry, only administrators can use Update now.', 403 );
+		}
+		check_admin_referer( 'lai_mu_update_now' );
+		$back = admin_url( 'edit.php?post_type=' . LAI_MU_CPT );
+		if ( '' === lai_mu_clean_fire_url( get_option( 'lai_mu_fire_url', '' ) ) || '' === (string) get_option( 'lai_mu_fire_token', '' ) ) {
+			wp_safe_redirect( add_query_arg( 'lai_mu_fired', 'setup', $back ) );
+			exit;
+		}
+		if ( ! lai_mu_fire_take_lock() ) {
+			wp_safe_redirect( add_query_arg( 'lai_mu_fired', 'wait', $back ) );
+			exit;
+		}
+		$r = lai_mu_fire_task();
+		update_option(
+			'lai_mu_fire_last',
+			array(
+				'time'    => time(),
+				'user'    => get_current_user_id(),
+				'ok'      => ! empty( $r['ok'] ),
+				'message' => $r['message'],
+				'session' => isset( $r['session'] ) ? $r['session'] : '',
+			),
+			false
+		);
+		wp_safe_redirect( add_query_arg( 'lai_mu_fired', $r['ok'] ? 'ok' : 'error', $back ) );
+		exit;
+	}
+);
+add_filter(
+	'removable_query_args',
+	function ( $args ) {
+		$args[] = 'lai_mu_fired';
+		return $args;
+	}
+);
+
+/* The "Update now" panel on the Meeting Updates list, for administrators only. */
+add_action(
+	'admin_notices',
+	function () {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'edit-' . LAI_MU_CPT !== $screen->id || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$fired = isset( $_GET['lai_mu_fired'] ) ? sanitize_key( wp_unslash( $_GET['lai_mu_fired'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$last  = get_option( 'lai_mu_fire_last', array() );
+		$ready = '' !== lai_mu_clean_fire_url( get_option( 'lai_mu_fire_url', '' ) ) && '' !== (string) get_option( 'lai_mu_fire_token', '' );
+
+		// The result of the click just made.
+		if ( 'ok' === $fired || 'error' === $fired ) {
+			$ok = 'ok' === $fired;
+			$m  = is_array( $last ) && isset( $last['message'] ) ? $last['message'] : ( $ok ? 'The update has started.' : 'The update couldn\'t be started.' );
+			printf( '<div class="notice notice-%s is-dismissible"><p><strong>%s</strong> %s</p></div>', $ok ? 'success' : 'error', $ok ? 'Started.' : 'Not started.', esc_html( $m ) );
+		} elseif ( 'wait' === $fired ) {
+			echo '<div class="notice notice-warning is-dismissible"><p>An update was just requested. Please give it a few minutes before trying again.</p></div>';
+		} elseif ( 'setup' === $fired ) {
+			echo '<div class="notice notice-warning is-dismissible"><p>Update now isn\'t set up yet. Add the scheduled task\'s address and key in Settings.</p></div>';
+		}
+
+		echo '<div class="notice notice-info inline" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px">';
+		if ( ! $ready ) {
+			echo '<span><strong>Update now:</strong> add the scheduled task\'s address and key in <a href="' . esc_url( admin_url( 'edit.php?post_type=' . LAI_MU_CPT . '&page=lai-mu-settings' ) ) . '">Settings</a> to copy new submissions into the sheets whenever you like.</span>';
+		} else {
+			$wait = lai_mu_fire_wait();
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0" onsubmit="var b=this.querySelector(\'button\');b.disabled=true;b.textContent=\'Starting…\';">';
+			echo '<input type="hidden" name="action" value="lai_mu_update_now">';
+			wp_nonce_field( 'lai_mu_update_now' );
+			printf( '<button type="submit" class="button button-primary"%s>Update now</button>', $wait ? ' disabled aria-describedby="lai-mu-fire-wait"' : '' );
+			echo '</form>';
+			echo '<span>Copies new submissions into the sheets and refreshes the officer lists, without waiting for tonight\'s run.</span>';
+			if ( $wait ) {
+				echo '<span id="lai-mu-fire-wait"><em>' . esc_html( sprintf( 'You can use it again at %s.', wp_date( 'g:i a', time() + $wait ) ) ) . '</em></span>';
+			}
+		}
+		if ( is_array( $last ) && ! empty( $last['time'] ) ) {
+			$who = lai_mu_first_name( isset( $last['user'] ) ? $last['user'] : 0 );
+			$txt = sprintf(
+				'Last update requested %s%s: %s.',
+				wp_date( 'l, M j \a\t g:i a', (int) $last['time'] ),
+				$who ? ' by ' . $who : '',
+				! empty( $last['ok'] ) ? 'started' : 'not started'
+			);
+			echo '<span style="flex-basis:100%;color:#50575e">' . esc_html( $txt );
+			if ( ! empty( $last['session'] ) ) {
+				echo ' <a href="' . esc_url( $last['session'] ) . '" target="_blank" rel="noopener noreferrer">See the run in Claude<span class="screen-reader-text"> (opens in a new tab)</span></a>';
+			}
+			echo '</span>';
+		}
+		echo '</div>';
+	}
+);
 
 /* ------------------------------------------------------------------
  * Meetings from 12 Step Meeting List (public details only)
