@@ -1,5 +1,5 @@
 === LAI ===
-Version: 1.1.0
+Version: 1.1.1
 Requires at least: 6.6
 Tested up to: 7.2
 License: GPLv2 or later
@@ -17,8 +17,9 @@ lancasterareaintergroup.org. Built from the LAI design system.
 * parts/ ............ Header and Footer
 * templates/ ........ Homepage, Pages, Wide page, Page without title,
                       Single post, Archive/category, Search, 404
-* patterns/ ......... Homepage, Footer, Accessibility panel, "Find a meeting"
-                      and "Donate to LAI"
+* patterns/ ......... Homepage, Footer, "Find a meeting" and "Donate to LAI"
+* inc/accessibility-panel.php ... adds the Accessibility button to the top bar
+                      on the public site (not shown in the Site Editor)
 * assets/fonts/ ..... Wittgenstein (SIL Open Font License, see OFL.txt)
 * assets/images/ .... LAI color logo
 

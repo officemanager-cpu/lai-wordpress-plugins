@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'LAI_THEME_VERSION', wp_get_theme()->get( 'Version' ) );
 
+require_once get_theme_file_path( 'inc/accessibility-panel.php' );
+
 /**
  * Stylesheets for visitors.
  */

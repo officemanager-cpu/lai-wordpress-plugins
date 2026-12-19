@@ -1,5 +1,10 @@
 # Changelog: LAI theme
 
+## [1.1.1] - 2026-12-19
+
+### Fixed
+- The Accessibility button showed as a large unstyled box in the Site Editor, because it was a Custom HTML block in the header. It is now added to the top bar by the theme on the public site only (`inc/accessibility-panel.php`), so the header in the Site Editor stays clean and editing the header can't break it. The `lai/accessibility-tools` pattern is removed.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added

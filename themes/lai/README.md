@@ -9,10 +9,10 @@ The WordPress block theme for [lancasterareaintergroup.org](https://lancasterare
 | `theme.json` | Colors, fonts, sizes, spacing and button styles: most of the look |
 | `style.css` | Theme header, focus outlines, header stripe, Donate and Get Involved buttons, phone fixes, old Portia color names |
 | `assets/css/color-modes.css` | Dark mode and high contrast (public site only) |
-| `assets/css/a11y.css`, `assets/js/a11y.js`, `patterns/accessibility-tools.php` | The Accessibility panel in the top bar; the early script that applies a visitor's choices is in `functions.php` |
+| `inc/accessibility-panel.php`, `assets/css/a11y.css`, `assets/js/a11y.js` | The Accessibility panel, added to the end of the top bar on the public site only (it doesn't show in the Site Editor); the early script that applies a visitor's choices is in `functions.php` |
 | `parts/header.html`, `parts/footer.html` | Header and footer (the footer loads `patterns/footer.php`) |
 | `templates/` | Homepage (`front-page.html`, which loads `patterns/home.php`), page, wide page, page without title, single post, archive, search, 404 |
-| `patterns/` | Homepage, footer, Accessibility panel, "Find a meeting" and "Donate to LAI" |
+| `patterns/` | Homepage, footer, "Find a meeting" and "Donate to LAI" |
 | `assets/fonts/` | Wittgenstein variable font and its SIL Open Font License |
 | `assets/images/` | LAI color logo |
 
