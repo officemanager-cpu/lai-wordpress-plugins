@@ -1,6 +1,6 @@
 # LAI WordPress Plugins
 
-Custom WordPress plugins for the Lancaster Area Intergroup (LAI) website, [lancasterareaintergroup.org](https://lancasterareaintergroup.org). LAI is an A.A. service office in Lancaster, Ohio. The office manager and the website committee look after these plugins as part of their service work.
+Custom WordPress plugins, and the site's theme, for the Lancaster Area Intergroup (LAI) website, [lancasterareaintergroup.org](https://lancasterareaintergroup.org). LAI is an A.A. service office in Lancaster, Ohio. The office manager and the website committee look after these plugins as part of their service work.
 
 | Plugin | Folder | Version | What it does |
 | --- | --- | --- | --- |
@@ -10,8 +10,13 @@ Custom WordPress plugins for the Lancaster Area Intergroup (LAI) website, [lanca
 | LAI Meeting List (Text Version) | [`plugins/lai-meeting-list-html`](plugins/lai-meeting-list-html) | 1.0.1 | `[lai_meetings_list]` prints the whole weekly schedule as plain text below the meeting finder, for search engines and screen readers |
 | LAI FAQ Schema | [`plugins/lai-faq-schema`](plugins/lai-faq-schema) | 1.0.0 | Adds FAQ structured data to the "FAQs about LAI and AA" page, built from its H3 questions |
 | LAI SEO Tweaks | [`plugins/lai-seo-tweaks`](plugins/lai-seo-tweaks) | 1.0.0 | Turns off Rank Math sitemap caching so the sitemap always lists current pages |
+| LAI Site Tools | [`plugins/lai-site-tools`](plugins/lai-site-tools) | 1.0.0 | Keeps account names off the public site (Tradition Twelve), a Home page announcement edited in the block editor, and wide tables that work on phones (adapted from the Area 53 Block theme) |
 
 Each plugin folder has its own README and CHANGELOG.
+
+| Theme | Folder | Version | What it does |
+| --- | --- | --- | --- |
+| LAI | [`themes/lai`](themes/lai) | 1.1.1 | The site's block theme, built from the LAI design system: header with top bar and blue stripe, footer, homepage and page templates, Donate and Get Involved button styles, dark mode, and an Accessibility panel (larger text, high contrast, underlined links, less motion, light or dark) |
 
 ## Repository layout
 
@@ -23,6 +28,9 @@ plugins/
   lai-meeting-list-html/
   lai-faq-schema/
   lai-seo-tweaks/
+  lai-site-tools/
+themes/
+  lai/                    the site's block theme; the folder name is the theme slug
 ```
 
 ## Building an install zip
@@ -37,7 +45,10 @@ zip -r ../lai-meeting-finder.zip lai-meeting-finder -x '*/README.md' '*/CHANGELO
 zip -r ../lai-meeting-list-html.zip lai-meeting-list-html -x '*/README.md' '*/CHANGELOG.md'
 zip -r ../lai-faq-schema.zip lai-faq-schema -x '*/README.md' '*/CHANGELOG.md'
 zip -r ../lai-seo-tweaks.zip lai-seo-tweaks -x '*/README.md' '*/CHANGELOG.md'
+zip -r ../lai-site-tools.zip lai-site-tools -x '*/README.md' '*/CHANGELOG.md'
 ```
+
+The theme is zipped the same way from the `themes/` folder: `cd themes && zip -r ../lai-theme.zip lai -x '*/README.md' '*/CHANGELOG.md'`.
 
 (Leaving out the README and CHANGELOG is optional. WordPress ignores them either way.)
 
@@ -51,7 +62,7 @@ The site is on WordPress.com (site ID 237344970). Releases are installed with th
 4. Activate the plugin.
 5. Purge the edge cache and check the live pages (`/update-your-meeting/` and `/group-change-form/` for the meeting plugin).
 
-Tag each release in git as `<plugin>-v<version>`, for example `lai-meeting-update-v1.4.0`.
+Tag each release in git as `<plugin>-v<version>`, for example `lai-meeting-update-v1.4.0`. The theme installs the same way with `theme-upload-request` and `theme-upload`, and is tagged `lai-theme-v<version>`.
 
 ## Anonymity and privacy (please read before contributing)
 

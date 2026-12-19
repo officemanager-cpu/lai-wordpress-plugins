@@ -1,0 +1,15 @@
+/* LAI Site Tools: wide tables (adapted from the Area 53 Block theme). */
+.lai-table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.lai-table-scroll > table { min-width: 100%; }
+.wp-block-table { max-width: 100%; overflow-x: auto; }
+
+/* Phones: tables with five or more columns become one card per row. */
+@media (max-width: 600px) {
+	table.lai-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+	table.lai-stack, table.lai-stack tbody, table.lai-stack tr, table.lai-stack td { display: block; width: 100%; }
+	table.lai-stack tr { border: 1px solid var(--wp--preset--color--hairline, #2b1a471a); padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; background: var(--wp--preset--color--surface, #fff); }
+	table.lai-stack td { border: 0; padding: 0.15rem 0; text-align: left; }
+	table.lai-stack td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--wp--preset--color--ink-muted, #5e4d7d); }
+	table.lai-stack td:empty { display: none; }
+	table.lai-stack tr[hidden] { display: none; }
+}
