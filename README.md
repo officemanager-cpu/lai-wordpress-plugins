@@ -1,6 +1,6 @@
 # LAI WordPress Plugins
 
-Custom WordPress plugins for the Lancaster Area Intergroup (LAI) website, [lancasterareaintergroup.org](https://lancasterareaintergroup.org). LAI is an A.A. service office in Lancaster, Ohio. The office manager and the website committee look after these plugins as part of their service work.
+Custom WordPress plugins, and the site's theme, for the Lancaster Area Intergroup (LAI) website, [lancasterareaintergroup.org](https://lancasterareaintergroup.org). LAI is an A.A. service office in Lancaster, Ohio. The office manager and the website committee look after these plugins as part of their service work.
 
 | Plugin | Folder | Version | What it does |
 | --- | --- | --- | --- |
@@ -12,6 +12,10 @@ Custom WordPress plugins for the Lancaster Area Intergroup (LAI) website, [lanca
 
 Each plugin folder has its own README and CHANGELOG.
 
+| Theme | Folder | Version | What it does |
+| --- | --- | --- | --- |
+| LAI | [`themes/lai`](themes/lai) | 1.0.2 | The site's block theme, built from the LAI design system: header with top bar and blue stripe, footer, homepage and page templates, Donate and Get Involved button styles, dark mode |
+
 ## Repository layout
 
 ```
@@ -21,6 +25,8 @@ plugins/
   lai-meeting-finder/
   lai-meeting-list-html/
   lai-faq-schema/
+themes/
+  lai/                    the site's block theme; the folder name is the theme slug
 ```
 
 ## Building an install zip
@@ -36,6 +42,8 @@ zip -r ../lai-meeting-list-html.zip lai-meeting-list-html -x '*/README.md' '*/CH
 zip -r ../lai-faq-schema.zip lai-faq-schema -x '*/README.md' '*/CHANGELOG.md'
 ```
 
+The theme is zipped the same way from the `themes/` folder: `cd themes && zip -r ../lai-theme.zip lai -x '*/README.md' '*/CHANGELOG.md'`.
+
 (Leaving out the README and CHANGELOG is optional. WordPress ignores them either way.)
 
 ## Deploying to the live site
@@ -48,7 +56,7 @@ The site is on WordPress.com (site ID 237344970). Releases are installed with th
 4. Activate the plugin.
 5. Purge the edge cache and check the live pages (`/update-your-meeting/` and `/group-change-form/` for the meeting plugin).
 
-Tag each release in git as `<plugin>-v<version>`, for example `lai-meeting-update-v1.4.0`.
+Tag each release in git as `<plugin>-v<version>`, for example `lai-meeting-update-v1.4.0`. The theme installs the same way with `theme-upload-request` and `theme-upload`, and is tagged `lai-theme-v<version>`.
 
 ## Anonymity and privacy (please read before contributing)
 

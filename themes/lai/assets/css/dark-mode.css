@@ -1,0 +1,52 @@
+/*
+ * LAI dark mode
+ * Turns on by itself when a visitor's phone or computer is set to dark mode.
+ * Colors come from the dark theme in the LAI design system. The logo colors,
+ * the Donate red, the Get Involved green and the deep purple top bar stay the same.
+ * Loaded on the public site only, so the editor always looks like the light site.
+ */
+@media (prefers-color-scheme: dark) {
+	:root:root,
+	html body {
+		color-scheme: dark;
+		--wp--preset--color--page: #160d26;
+		--wp--preset--color--surface: #22163a;
+		--wp--preset--color--ink: #f3ebfc;
+		--wp--preset--color--ink-muted: #bfb0d9;
+		--wp--preset--color--accent: #c39af0;
+		--wp--preset--color--hairline: #f3ebfc26;
+		--wp--custom--button--background: #f3ebfc;
+		--wp--custom--button--text: #2b1a47;
+		--wp--custom--button--hover-background: #c39af0;
+		--wp--custom--button--hover-text: #160d26;
+		--wp--custom--focus-ring: #c39af0;
+	}
+
+	/* Forms and the meeting finder were built for a light page, so they sit on
+	   their own light panel in dark mode and keep their usual colors. */
+	.laim,
+	.lai-mu,
+	.lai-gcf,
+	.wp-block-jetpack-subscriptions,
+	.wp-block-jetpack-contact-form {
+		color-scheme: light;
+		box-sizing: border-box;
+		background: #f3ebfc;
+		color: #2b1a47;
+		padding: clamp(0.75rem, 3vw, 1.5rem);
+		--wp--preset--color--page: #f3ebfc;
+		--wp--preset--color--surface: #ffffff;
+		--wp--preset--color--ink: #2b1a47;
+		--wp--preset--color--ink-muted: #5e4d7d;
+		--wp--preset--color--accent: #7b2fc9;
+		--wp--preset--color--hairline: #2b1a471a;
+		--wp--custom--button--background: #2b1a47;
+		--wp--custom--button--text: #ffffff;
+		--wp--custom--button--hover-background: #7b2fc9;
+		--wp--custom--button--hover-text: #ffffff;
+		--wp--custom--focus-ring: #7b2fc9;
+	}
+	.laim :is(h1, h2, h3, h4, h5, h6),
+	.lai-mu :is(h1, h2, h3, h4, h5, h6),
+	.lai-gcf :is(h1, h2, h3, h4, h5, h6) { color: #2b1a47; }
+}
