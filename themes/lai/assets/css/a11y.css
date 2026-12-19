@@ -1,0 +1,80 @@
+/*
+ * LAI Accessibility panel (in the purple top bar).
+ * Larger text, high contrast, underlined links, less motion, and Light / Dark /
+ * Device setting. Choices are kept in the visitor's own browser only.
+ * Adapted from the Area 53 Block theme's header tools.
+ */
+
+/* Without scripts the panel can't work, so the button stays hidden. */
+html:not(.lai-js) .lai-a11y { display: none !important; }
+
+/* ---------- The choices ---------- */
+html.lai-text { font-size: 118.75%; }
+
+html.lai-underline a:not(.wp-element-button):not(.wp-block-button__link) {
+	text-decoration: underline !important;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
+}
+
+html.lai-calm { scroll-behavior: auto !important; }
+html.lai-calm *, html.lai-calm *::before, html.lai-calm *::after {
+	animation-duration: 0.01ms !important;
+	animation-iteration-count: 1 !important;
+	transition-duration: 0.01ms !important;
+}
+
+/* ---------- Button in the top bar ---------- */
+.lai-a11y { position: relative; display: inline-flex; align-items: center; }
+.lai-topbar-info > .lai-a11y:not(:first-child)::before { align-self: center; }
+.lai-a11y-toggle {
+	display: inline-flex; align-items: center; gap: 0.4em;
+	background: transparent; color: #ffffff; border: 0; padding: 0.15rem 0.1rem; margin: 0;
+	font: inherit; cursor: pointer; text-decoration: none;
+}
+.lai-a11y-toggle:hover, .lai-a11y-toggle[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 0.15em; }
+.lai-a11y-icon { width: 1.25em; height: 1.25em; flex: none; }
+
+/* ---------- Panel ---------- */
+.lai-a11y-panel {
+	position: absolute; top: calc(100% + 0.6rem); right: 0; z-index: 300;
+	width: min(20rem, calc(100vw - 2rem));
+	box-sizing: border-box;
+	background: var(--wp--preset--color--surface); color: var(--wp--preset--color--ink);
+	border: 2px solid var(--wp--preset--color--ink);
+	padding: 1rem 1.25rem 1.1rem;
+	font-size: 1rem; line-height: 1.45; text-align: left; letter-spacing: normal;
+}
+.lai-a11y-panel[hidden] { display: none; }
+.lai-a11y-panel a { color: var(--wp--preset--color--accent); }
+.lai-a11y-title { margin: 0 0 0.25rem; font-weight: 500; font-size: 1.125rem; }
+.lai-a11y-note { margin: 0 0 0.75rem; font-size: 0.875rem; color: var(--wp--preset--color--ink-muted); }
+.lai-a11y-list { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+.lai-a11y-list li + li { margin-top: 0.15rem; }
+.lai-a11y label { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; cursor: pointer; }
+.lai-a11y input[type="checkbox"], .lai-a11y input[type="radio"] {
+	width: 1.25rem; height: 1.25rem; margin: 0; flex: none;
+	accent-color: var(--wp--preset--color--accent);
+}
+.lai-a11y fieldset { border: 0; border-top: 1px solid var(--wp--preset--color--hairline); margin: 0; padding: 0.6rem 0 0; min-width: 0; }
+.lai-a11y legend { padding: 0; font-weight: 500; }
+.lai-a11y-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.lai-a11y-actions button {
+	font: inherit; font-size: 0.9375rem; font-weight: 500; letter-spacing: 0.5px; cursor: pointer;
+	padding: 0.45rem 1rem; border-radius: 0;
+	border: 2px solid var(--wp--custom--button--background);
+}
+.lai-a11y-actions [data-lai-close] { background: var(--wp--custom--button--background); color: var(--wp--custom--button--text); }
+.lai-a11y-actions [data-lai-reset] { background: transparent; color: var(--wp--preset--color--ink); }
+.lai-a11y-actions button:is(:hover, :focus-visible) {
+	background: var(--wp--custom--button--hover-background); border-color: var(--wp--custom--button--hover-background); color: var(--wp--custom--button--hover-text);
+}
+.lai-a11y-panel :focus-visible { outline-color: var(--wp--custom--focus-ring) !important; }
+
+/* Phones: the panel opens across the top of the screen. */
+@media (max-width: 600px) {
+	.lai-a11y-panel {
+		position: fixed; top: 0.75rem; left: 0.75rem; right: 0.75rem; width: auto;
+		max-height: calc(100vh - 1.5rem); overflow-y: auto;
+	}
+}

@@ -1,0 +1,238 @@
+/*
+Theme Name: LAI
+Theme URI: https://lancasterareaintergroup.org
+Author: Lancaster Area Intergroup
+Description: A simple, warm block theme for Lancaster Area Intergroup (LAI), the A.A. central office for the Lancaster, Ohio area. Soft lavender pages, deep purple text and buttons, the logo-blue stripe under the header, and the Wittgenstein typeface. Built from the LAI design system.
+Requires at least: 6.6
+Tested up to: 7.2
+Requires PHP: 7.4
+Version: 1.1.1
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: lai
+*/
+
+/* ------------------------------------------------------------------
+   1. Old Portia color names
+   Pages, the LAI Meeting Finder and older posts still ask for the
+   Portia palette (theme-1 ... theme-6, soft-lavender). These keep them
+   showing the LAI colors without cluttering the color picker.
+   ------------------------------------------------------------------ */
+:root {
+	--wp--preset--color--theme-1: #ffffff;
+	--wp--preset--color--theme-2: #ffffff;
+	--wp--preset--color--theme-3: #ea5353;
+	--wp--preset--color--theme-4: #7b2fc9;
+	--wp--preset--color--theme-5: #2b1a47;
+	--wp--preset--color--theme-6: #2b1a471a;
+	--wp--preset--color--soft-lavender: #f3ebfc;
+}
+.has-theme-1-color, .has-theme-2-color { color: #ffffff !important; }
+.has-theme-3-color { color: #ea5353 !important; }
+.has-theme-4-color { color: var(--wp--preset--color--accent) !important; }
+.has-theme-5-color { color: var(--wp--preset--color--ink) !important; }
+.has-theme-1-background-color, .has-theme-2-background-color { background-color: var(--wp--preset--color--surface) !important; }
+.has-theme-3-background-color { background-color: #ea5353 !important; }
+.has-theme-4-background-color { background-color: #7b2fc9 !important; }
+.has-theme-5-background-color { background-color: #2b1a47 !important; }
+.has-theme-6-background-color { background-color: var(--wp--preset--color--hairline) !important; }
+.has-soft-lavender-background-color { background-color: var(--wp--preset--color--page) !important; }
+.has-theme-1-border-color, .has-theme-2-border-color { border-color: #ffffff !important; }
+.has-theme-3-border-color { border-color: #ea5353 !important; }
+.has-theme-4-border-color { border-color: #7b2fc9 !important; }
+.has-theme-5-border-color { border-color: var(--wp--preset--color--ink) !important; }
+.has-theme-6-border-color { border-color: var(--wp--preset--color--hairline) !important; }
+
+/* ------------------------------------------------------------------
+   2. Keyboard focus: a solid 2px outline on every link and button
+   ------------------------------------------------------------------ */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.wp-element-button:focus-visible,
+.wp-block-button__link:focus-visible,
+.wp-block-navigation-item__content:focus-visible,
+.wp-block-navigation__responsive-container-open:focus-visible,
+.wp-block-navigation__responsive-container-close:focus-visible {
+	outline: 2px solid var(--wp--custom--focus-ring) !important;
+	outline-offset: 2px !important;
+}
+.lai-topbar :focus-visible { outline-color: #ffffff !important; }
+
+/* Skip link (for keyboard users) */
+.skip-link.screen-reader-text:focus {
+	background: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--ink);
+	font-weight: 500;
+}
+
+/* ------------------------------------------------------------------
+   3. Links inside running text are underlined, so they don't rely on
+      color alone. Menus, titles and buttons underline on hover only.
+   ------------------------------------------------------------------ */
+:is(.wp-block-post-content, .lai-text-links) :is(p, li, td, dd, figcaption, cite) a:not(.wp-element-button),
+.lai-footer :is(p, li) a {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
+}
+:is(.wp-block-post-content, .lai-text-links) :is(p, li, td, dd, figcaption, cite) a:not(.wp-element-button):hover,
+.lai-footer :is(p, li) a:hover {
+	text-decoration-thickness: 2px;
+}
+
+/* Long emails and links wrap instead of running off the screen */
+p, li, dd, td, figcaption { overflow-wrap: break-word; }
+a[href^="mailto:"], .wp-block-post-content a { overflow-wrap: anywhere; }
+
+/* Phones keep the sizes set here (no automatic text enlarging) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Header, page and footer sit flush against each other */
+.wp-site-blocks > * + * { margin-block-start: 0; }
+
+/* ------------------------------------------------------------------
+   4. Header
+   ------------------------------------------------------------------ */
+.lai-site-header {
+	border-bottom: var(--wp--custom--header-stripe) solid var(--wp--custom--stripe);
+	position: relative;
+	z-index: 100;
+}
+/* On computers the header stays at the top; on phones and short screens it scrolls away */
+@media (min-width: 782px) and (min-height: 700px) {
+	.lai-site-header {
+		position: sticky;
+		top: var(--wp-admin--admin-bar--height, 0px);
+	}
+}
+.lai-topbar { color: #ffffff; }
+.lai-topbar a { color: #ffffff; }
+.lai-topbar-info { row-gap: 0.25rem !important; }
+.lai-topbar-info > * { margin: 0 !important; }
+.lai-topbar-info > *:not(:first-child)::before {
+	content: "\25C6" / "";
+	color: var(--wp--preset--color--logo-yellow);
+	font-size: 0.6em;
+	margin-right: 0.6em;
+	vertical-align: 0.2em;
+}
+.lai-topbar .wp-block-button.is-style-outline .wp-block-button__link {
+	color: #ffffff;
+	border-color: #ffffff;
+}
+.lai-mainbar { background: var(--wp--preset--color--surface); }
+.lai-mainbar .wp-block-site-title a:hover { text-decoration: underline; }
+.lai-mainbar .wp-block-navigation__submenu-container {
+	background: var(--wp--preset--color--surface) !important;
+	color: var(--wp--preset--color--ink) !important;
+	border: 1px solid var(--wp--preset--color--hairline) !important;
+	padding: 0.25rem 0;
+}
+.lai-mainbar .wp-block-navigation__container { row-gap: 0.5rem !important; }
+.lai-mainbar .wp-block-navigation .wp-block-navigation-submenu__toggle { padding-right: 0.9em !important; }
+.lai-mainbar .wp-block-navigation__submenu-container .wp-block-navigation-item__content { padding: 0.5rem 1rem; }
+.wp-block-navigation__responsive-container.is-menu-open {
+	background: var(--wp--preset--color--surface) !important;
+	color: var(--wp--preset--color--ink) !important;
+}
+
+/* ------------------------------------------------------------------
+   5. Buttons
+   ------------------------------------------------------------------ */
+/* Outline buttons fill in on hover and focus, like the main button */
+.wp-block-button.is-style-outline .wp-block-button__link:is(:hover, :focus-visible) {
+	background-color: var(--wp--custom--button--hover-background) !important;
+	border-color: var(--wp--custom--button--hover-background) !important;
+	color: var(--wp--custom--button--hover-text) !important;
+}
+
+/* Donate: logo red. Any button that links to the Square donation page turns red too.
+   The label is set larger and bold so white on red is easy to read. */
+.wp-block-button.is-style-donate .wp-block-button__link,
+a.wp-block-button__link[href*="square.site/shop/donations"] {
+	background-color: var(--wp--custom--donate--background) !important;
+	border-color: var(--wp--custom--donate--background) !important;
+	color: var(--wp--custom--donate--text) !important;
+	font-size: 1.25rem !important;
+	font-weight: 700 !important;
+}
+.wp-block-button.is-style-donate .wp-block-button__link:is(:hover, :focus-visible),
+a.wp-block-button__link[href*="square.site/shop/donations"]:is(:hover, :focus-visible) {
+	background-color: var(--wp--custom--donate--hover-background) !important;
+	border-color: var(--wp--custom--donate--hover-background) !important;
+}
+
+/* Donate in the top bar: same height as the buttons beside it, label still large and bold */
+.lai-topbar .wp-block-button.is-style-donate .wp-block-button__link {
+	padding-top: 0.59rem !important;
+	padding-bottom: 0.59rem !important;
+	letter-spacing: 1px;
+}
+
+/* Get Involved: its own color (logo green, deep purple label) */
+.wp-block-button.is-style-get-involved .wp-block-button__link {
+	background-color: var(--wp--custom--get-involved--background) !important;
+	border-color: var(--wp--custom--get-involved--background) !important;
+	color: var(--wp--custom--get-involved--text) !important;
+}
+.wp-block-button.is-style-get-involved .wp-block-button__link:is(:hover, :focus-visible) {
+	background-color: var(--wp--custom--button--hover-background) !important;
+	border-color: var(--wp--custom--button--hover-background) !important;
+	color: var(--wp--custom--button--hover-text) !important;
+}
+
+/* Square corners everywhere (old pages had rounded buttons set by hand) */
+.wp-block-button__link, .wp-element-button { border-radius: 0 !important; }
+
+/* Buttons wrap their words instead of breaking in the middle of a word */
+.wp-block-button__link { word-break: normal; overflow-wrap: normal; hyphens: none; max-width: 100%; }
+
+/* ------------------------------------------------------------------
+   6. Phones: buttons size to their text and wrap onto new lines
+   ------------------------------------------------------------------ */
+@media (max-width: 600px) {
+	.is-position-sticky { position: relative !important; top: auto !important; }
+	.wp-block-buttons > .wp-block-button.has-custom-width,
+	.wp-block-buttons > .wp-block-button[class*="wp-block-button__width"] { width: auto !important; flex-basis: auto !important; }
+	.wp-block-group.is-nowrap:has(> .wp-block-buttons) { flex-wrap: wrap !important; justify-content: center; }
+	.wp-block-buttons { flex-wrap: wrap !important; }
+	.wp-block-buttons > .wp-block-button { flex-shrink: 0; max-width: 100%; }
+	.wp-block-buttons .wp-block-button__link { padding-left: 18px !important; padding-right: 18px !important; }
+	.lai-topbar .wp-block-buttons .wp-block-button__link { font-size: 0.8125rem; letter-spacing: 0.5px; padding: 0.5rem 0.75rem !important; }
+	.lai-topbar .wp-block-button.is-style-donate .wp-block-button__link { font-size: 1.1875rem !important; padding: 0.39rem 0.75rem !important; }
+	.lai-topbar-info { justify-content: center !important; font-size: 0.875rem; }
+	.lai-mainbar .wp-block-site-title { font-size: 1.4rem !important; text-align: center; }
+}
+
+/* ------------------------------------------------------------------
+   7. Footer and homepage panels
+   ------------------------------------------------------------------ */
+.lai-footer { border-top: 1px solid var(--wp--preset--color--hairline); }
+.lai-footer p { margin-block: 0; }
+.lai-card { height: 100%; }
+.lai-card .wp-block-list { padding-left: 1.1em; }
+.lai-card .wp-block-list li + li { margin-top: 0.35rem; }
+
+/* Small uppercase label above a heading or statement */
+.lai-eyebrow { font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+
+/* Post lists: thin rule between items */
+.lai-post-list .wp-block-post + .wp-block-post {
+	border-top: 1px solid var(--wp--preset--color--hairline);
+	padding-top: 1.5rem;
+}
+
+/* Comments: plain and square */
+.wp-block-post-comments-form input:not([type=submit]),
+.wp-block-post-comments-form textarea { border-radius: 0; border: 1px solid var(--wp--preset--color--ink-muted); }
+
+/* ------------------------------------------------------------------
+   8. Less motion for people who ask their device for it
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
