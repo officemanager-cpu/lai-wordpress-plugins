@@ -9,6 +9,7 @@ Custom WordPress plugins for the Lancaster Area Intergroup (LAI) website, [lanca
 | LAI Meeting Finder | [`plugins/lai-meeting-finder`](plugins/lai-meeting-finder) | 1.0.0 | `[lai_meetings]`: the meeting finder on /meeting-finder/, with filters, a free map and "Next meeting near me" (adapted from Area 53 Meeting Finder 0.5.1) |
 | LAI Meeting List (Text Version) | [`plugins/lai-meeting-list-html`](plugins/lai-meeting-list-html) | 1.0.1 | `[lai_meetings_list]` prints the whole weekly schedule as plain text below the meeting finder, for search engines and screen readers |
 | LAI FAQ Schema | [`plugins/lai-faq-schema`](plugins/lai-faq-schema) | 1.0.0 | Adds FAQ structured data to the "FAQs about LAI and AA" page, built from its H3 questions |
+| LAI SEO Tweaks | [`plugins/lai-seo-tweaks`](plugins/lai-seo-tweaks) | 1.0.0 | Turns off Rank Math sitemap caching so the sitemap always lists current pages |
 
 Each plugin folder has its own README and CHANGELOG.
 
@@ -21,6 +22,7 @@ plugins/
   lai-meeting-finder/
   lai-meeting-list-html/
   lai-faq-schema/
+  lai-seo-tweaks/
 ```
 
 ## Building an install zip
@@ -34,6 +36,7 @@ zip -r ../lai-subscribe-close.zip lai-subscribe-close -x '*/README.md' '*/CHANGE
 zip -r ../lai-meeting-finder.zip lai-meeting-finder -x '*/README.md' '*/CHANGELOG.md'
 zip -r ../lai-meeting-list-html.zip lai-meeting-list-html -x '*/README.md' '*/CHANGELOG.md'
 zip -r ../lai-faq-schema.zip lai-faq-schema -x '*/README.md' '*/CHANGELOG.md'
+zip -r ../lai-seo-tweaks.zip lai-seo-tweaks -x '*/README.md' '*/CHANGELOG.md'
 ```
 
 (Leaving out the README and CHANGELOG is optional. WordPress ignores them either way.)
