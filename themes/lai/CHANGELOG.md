@@ -7,6 +7,7 @@
 - High contrast mode: black on white (or white on black in dark mode), darker link purple and Donate red, outlines around white panels.
 
 ### Changed
+- The green header button now reads "Want to answer the Helpline?" and links to /help-line/, matching the change made on the live site in the Site Editor.
 - `assets/css/dark-mode.css` is now `assets/css/color-modes.css`. Dark mode is switched by the class `lai-is-dark` on `<html>`, set before the page draws by a small script in the page head; with scripts off, it still follows the device.
 
 ## [1.0.3] - 2026-12-18
