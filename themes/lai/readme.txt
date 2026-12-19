@@ -1,5 +1,5 @@
 === LAI ===
-Version: 1.0.2
+Version: 1.0.3
 Requires at least: 6.6
 Tested up to: 7.2
 License: GPLv2 or later

@@ -12,8 +12,8 @@
 $lai_logo = esc_url( get_theme_file_uri( 'assets/images/lai-logo-color.png' ) );
 $lai_news = lai_category_id( 'community-news' );
 ?>
-<!-- wp:group {"metadata":{"name":"Welcome"},"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"},"margin":{"top":"0","bottom":"0"},"blockGap":"var:preset|spacing|40"}},"layout":{"type":"constrained","contentSize":"760px"}} -->
-<div class="wp-block-group alignfull" style="margin-top:0;margin-bottom:0;padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:image {"width":"180px","height":"auto","aspectRatio":"1","linkDestination":"none","align":"center"} -->
+<!-- wp:group {"metadata":{"name":"Welcome"},"align":"full","className":"lai-home-welcome","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"},"margin":{"top":"0","bottom":"0"},"blockGap":"var:preset|spacing|40"}},"layout":{"type":"constrained","contentSize":"760px"}} -->
+<div class="wp-block-group alignfull lai-home-welcome" style="margin-top:0;margin-bottom:0;padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:image {"width":"180px","height":"auto","aspectRatio":"1","linkDestination":"none","align":"center"} -->
 <figure class="wp-block-image aligncenter is-resized"><img src="<?php echo $lai_logo; ?>" alt="Lancaster Area Intergroup logo" style="aspect-ratio:1;width:180px;height:auto"/></figure>
 <!-- /wp:image -->
 

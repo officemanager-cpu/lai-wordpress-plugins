@@ -1,5 +1,10 @@
 # Changelog: LAI theme
 
+## [1.0.3] - 2026-12-18
+
+### Changed
+- The homepage welcome section has the class `lai-home-welcome`, so the LAI Site Tools plugin can show the Home page announcement right under it. Nothing changes on screen without the plugin.
+
 ## [1.0.2] - 2026-12-18
 
 ### Changed
