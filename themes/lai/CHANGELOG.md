@@ -1,5 +1,14 @@
 # Changelog: LAI theme
 
+## [1.1.0] - 2026-12-19
+
+### Added
+- Accessibility panel: an "Accessibility" button at the end of the purple top bar opens a panel with Larger text, High contrast, Underline all links, Less motion, and Colors (Match my device, Light, Dark). Choices are kept in the visitor's own browser (localStorage); no cookies, nothing sent anywhere. Keyboard friendly: Escape closes it and returns focus to the button. Adapted from the Area 53 Block theme's header tools.
+- High contrast mode: black on white (or white on black in dark mode), darker link purple and Donate red, outlines around white panels.
+
+### Changed
+- `assets/css/dark-mode.css` is now `assets/css/color-modes.css`. Dark mode is switched by the class `lai-is-dark` on `<html>`, set before the page draws by a small script in the page head; with scripts off, it still follows the device.
+
 ## [1.0.3] - 2026-12-18
 
 ### Changed

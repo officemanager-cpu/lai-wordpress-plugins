@@ -15,7 +15,7 @@ Each plugin folder has its own README and CHANGELOG.
 
 | Theme | Folder | Version | What it does |
 | --- | --- | --- | --- |
-| LAI | [`themes/lai`](themes/lai) | 1.0.3 | The site's block theme, built from the LAI design system: header with top bar and blue stripe, footer, homepage and page templates, Donate and Get Involved button styles, dark mode |
+| LAI | [`themes/lai`](themes/lai) | 1.1.0 | The site's block theme, built from the LAI design system: header with top bar and blue stripe, footer, homepage and page templates, Donate and Get Involved button styles, dark mode, and an Accessibility panel (larger text, high contrast, underlined links, less motion, light or dark) |
 
 ## Repository layout
 

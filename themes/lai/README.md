@@ -8,14 +8,17 @@ The WordPress block theme for [lancasterareaintergroup.org](https://lancasterare
 | --- | --- |
 | `theme.json` | Colors, fonts, sizes, spacing and button styles: most of the look |
 | `style.css` | Theme header, focus outlines, header stripe, Donate and Get Involved buttons, phone fixes, old Portia color names |
-| `assets/css/dark-mode.css` | Dark mode (follows the visitor's device; public site only) |
+| `assets/css/color-modes.css` | Dark mode and high contrast (public site only) |
+| `assets/css/a11y.css`, `assets/js/a11y.js`, `patterns/accessibility-tools.php` | The Accessibility panel in the top bar; the early script that applies a visitor's choices is in `functions.php` |
 | `parts/header.html`, `parts/footer.html` | Header and footer (the footer loads `patterns/footer.php`) |
 | `templates/` | Homepage (`front-page.html`, which loads `patterns/home.php`), page, wide page, page without title, single post, archive, search, 404 |
-| `patterns/` | Homepage, footer, "Find a meeting" and "Donate to LAI" |
+| `patterns/` | Homepage, footer, Accessibility panel, "Find a meeting" and "Donate to LAI" |
 | `assets/fonts/` | Wittgenstein variable font and its SIL Open Font License |
 | `assets/images/` | LAI color logo |
 
 ## Things to know
+
+- The Accessibility panel's choices are saved in each visitor's own browser (localStorage key `lai-a11y`). No cookies, nothing sent anywhere.
 
 - The main menu is the site's existing "Navigation" menu; the theme picks it up by itself.
 - The LAI Meeting Finder still reads the old Portia color names (`theme-1` to `theme-5`). `style.css` keeps those names pointing at the LAI colors. If the plugin is updated to the new names, that block can go.

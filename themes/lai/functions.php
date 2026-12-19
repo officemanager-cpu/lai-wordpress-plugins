@@ -20,8 +20,11 @@ define( 'LAI_THEME_VERSION', wp_get_theme()->get( 'Version' ) );
  */
 function lai_enqueue_styles() {
 	wp_enqueue_style( 'lai-style', get_stylesheet_uri(), array(), LAI_THEME_VERSION );
-	// Dark mode follows the visitor's device setting. Public site only.
-	wp_enqueue_style( 'lai-dark-mode', get_theme_file_uri( 'assets/css/dark-mode.css' ), array( 'lai-style' ), LAI_THEME_VERSION );
+	// Dark mode and high contrast. Public site only.
+	wp_enqueue_style( 'lai-color-modes', get_theme_file_uri( 'assets/css/color-modes.css' ), array( 'lai-style' ), LAI_THEME_VERSION );
+	// Accessibility panel in the top bar.
+	wp_enqueue_style( 'lai-a11y', get_theme_file_uri( 'assets/css/a11y.css' ), array( 'lai-style' ), LAI_THEME_VERSION );
+	wp_enqueue_script( 'lai-a11y', get_theme_file_uri( 'assets/js/a11y.js' ), array(), LAI_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 }
 add_action( 'wp_enqueue_scripts', 'lai_enqueue_styles' );
 
@@ -34,10 +37,44 @@ function lai_editor_setup() {
 add_action( 'after_setup_theme', 'lai_editor_setup' );
 
 /**
- * Tell browsers the site offers both light and dark colors.
+ * Tell browsers the site offers both light and dark colors, and apply the
+ * visitor's Accessibility choices before the page draws (so there is no flash
+ * of the wrong colors). Choices live in this browser only (localStorage).
  */
 function lai_color_scheme_meta() {
 	echo '<meta name="color-scheme" content="light dark">' . "\n";
+	$js = <<<'JS'
+(function () {
+  var d = document.documentElement, key = 'lai-a11y';
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var api = {
+    read: function () {
+      try { var v = JSON.parse(localStorage.getItem(key) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+    },
+    write: function (p) {
+      try {
+        var c = {}, n = 0;
+        for (var k in p) { if (Object.prototype.hasOwnProperty.call(p, k) && p[k] && p[k] !== 'auto') { c[k] = p[k]; n++; } }
+        if (n) localStorage.setItem(key, JSON.stringify(c)); else localStorage.removeItem(key);
+      } catch (e) {}
+    },
+    apply: function (p) {
+      var opts = ['text', 'contrast', 'underline', 'calm'];
+      for (var i = 0; i < opts.length; i++) d.classList.toggle('lai-' + opts[i], !!p[opts[i]]);
+      var s = (p.scheme === 'light' || p.scheme === 'dark') ? p.scheme : 'auto';
+      d.classList.toggle('lai-is-dark', s === 'dark' || (s === 'auto' && !!(mq && mq.matches)));
+    }
+  };
+  window.laiA11y = api;
+  d.classList.add('lai-js');
+  api.apply(api.read());
+  if (mq) {
+    var again = function () { api.apply(api.read()); };
+    if (mq.addEventListener) mq.addEventListener('change', again); else if (mq.addListener) mq.addListener(again);
+  }
+})();
+JS;
+	wp_print_inline_script_tag( $js, array( 'id' => 'lai-a11y-early' ) );
 }
 add_action( 'wp_head', 'lai_color_scheme_meta', 1 );
 
