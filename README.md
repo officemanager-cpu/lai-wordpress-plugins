@@ -10,7 +10,7 @@ Custom WordPress plugins, and the site's theme, for the Lancaster Area Intergrou
 | LAI Meeting List (Text Version) | [`plugins/lai-meeting-list-html`](plugins/lai-meeting-list-html) | 1.0.1 | `[lai_meetings_list]` prints the whole weekly schedule as plain text below the meeting finder, for search engines and screen readers |
 | LAI FAQ Schema | [`plugins/lai-faq-schema`](plugins/lai-faq-schema) | 1.0.0 | Adds FAQ structured data to the "FAQs about LAI and AA" page, built from its H3 questions |
 | LAI SEO Tweaks | [`plugins/lai-seo-tweaks`](plugins/lai-seo-tweaks) | 1.0.0 | Turns off Rank Math sitemap caching so the sitemap always lists current pages |
-| LAI Site Tools | [`plugins/lai-site-tools`](plugins/lai-site-tools) | 1.0.0 | Keeps account names off the public site (Tradition Twelve), a Home page announcement edited in the block editor, and wide tables that work on phones (adapted from the Area 53 Block theme) |
+| LAI Site Tools | [`plugins/lai-site-tools`](plugins/lai-site-tools) | 1.1.0 | Keeps account names off the public site (Tradition Twelve), a Home page announcement edited in the block editor, scheduled notice banners above the header, and wide tables that work on phones (adapted from the Area 53 Block theme) |
 
 Each plugin folder has its own README and CHANGELOG.
 

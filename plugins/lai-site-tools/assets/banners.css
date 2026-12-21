@@ -1,0 +1,12 @@
+/* Site banners. Each color pair has at least 7:1 contrast, and stays the same in dark mode. */
+.lai-banner{position:relative;box-sizing:border-box;padding:.75rem 3.5rem;text-align:center;line-height:1.45;border-bottom:1px solid rgba(43,26,71,.25)}
+.lai-banner[hidden],.lai-banner-close[hidden]{display:none}
+.lai-banner p{margin:0 auto;max-width:900px;color:inherit}
+.lai-banner a,.lai-banner a:hover,.lai-banner a:focus{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.15em}
+.lai-banner--lavender{background:#e0cdf6;color:#2b1a47}
+.lai-banner--yellow{background:#ffe200;color:#2b1a47}
+.lai-banner--red{background:#8f1d1d;color:#fff}
+.lai-banner-close{position:absolute;top:50%;right:.5rem;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;background:none;color:inherit;font-size:1.75rem;line-height:1;cursor:pointer}
+.lai-banner a:focus-visible,.lai-banner-close:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+@media (max-width:600px){.lai-banner{padding:.75rem 3.25rem .75rem 1rem;text-align:left}}
+@media print{.lai-banners{display:none}}
