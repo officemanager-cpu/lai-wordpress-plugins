@@ -1,0 +1,133 @@
+/**
+ * LAI Events Calendar — admin styles.
+ * Colorblind-safe status badges (icon + text + shape/border, never color alone).
+ */
+
+.cec-admin .cec-admin-intro { max-width: 800px; font-size: 14px; }
+
+/* ---------- Status badges ---------- */
+.cec-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 3px 10px;
+	border-radius: 999px;
+	border: 2px solid #555;
+	background: #f0f0f0;
+	color: #1a1a1a;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+.cec-badge .dashicons { font-size: 15px; width: 15px; height: 15px; }
+.cec-badge-pending   { border-color: #b25a00; background: #fff3e0; color: #7a3d00; }
+.cec-badge-published { border-color: #1a7a44; background: #ebf7f0; color: #0f5e33; border-style: solid; }
+.cec-badge-declined  { border-color: #444; background: #ededed; color: #333; border-style: dashed; }
+.cec-badge-draft     { border-color: #4a5568; background: #eef1f5; color: #2d3748; border-style: dotted; }
+.cec-badge-trash     { border-color: #777; background: #f4f4f4; color: #555; }
+
+/* ---------- Pending queue ---------- */
+.cec-queue { display: grid; gap: 18px; max-width: 900px; margin-top: 16px; }
+.cec-card {
+	background: #fff;
+	border: 1px solid #ccd0d4;
+	border-left: 5px solid #b25a00;
+	border-radius: 6px;
+	padding: 18px 20px;
+	box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.cec-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.cec-card-head h2 { margin: 0; font-size: 18px; }
+.cec-card-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 8px 24px;
+	margin-bottom: 12px;
+	font-size: 14px;
+}
+.cec-lbl {
+	display: block;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #646970;
+	font-weight: 700;
+}
+.cec-card-desc { border-top: 1px solid #eee; padding-top: 10px; margin-bottom: 12px; font-size: 14px; }
+.cec-card-desc p { margin: 0.3em 0; }
+.cec-confirmed-note {
+	display: flex; align-items: center; gap: 6px;
+	background: #ebf7f0; border: 1px solid #1a7a44; color: #0f5e33;
+	padding: 6px 10px; border-radius: 4px; font-size: 13px; margin: 0 0 14px;
+}
+.cec-confirmed-note .dashicons { color: #1a7a44; }
+
+.cec-card-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.cec-inline-form { margin: 0; }
+.cec-card-actions .button { display: inline-flex; align-items: center; gap: 4px; }
+.cec-card-actions .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.cec-approve.button-primary { background: #1a7a44; border-color: #14663a; }
+.cec-approve.button-primary:hover { background: #14663a; }
+
+.cec-decline-wrap { display: inline-block; }
+.cec-decline-toggle { cursor: pointer; list-style: none; }
+.cec-decline-toggle::-webkit-details-marker { display: none; }
+.cec-decline-form {
+	margin-top: 10px;
+	background: #f6f7f7;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	padding: 12px;
+	max-width: 420px;
+}
+.cec-decline-form label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; }
+.cec-decline-form textarea { width: 100%; }
+.cec-decline-confirm { margin-top: 8px; }
+
+/* ---------- Empty state ---------- */
+.cec-empty {
+	text-align: center;
+	background: #fff;
+	border: 1px dashed #b4b9be;
+	border-radius: 8px;
+	padding: 40px 20px;
+	max-width: 600px;
+	margin-top: 16px;
+}
+.cec-empty .dashicons { font-size: 42px; width: 42px; height: 42px; color: #1a7a44; }
+.cec-empty p { font-size: 15px; }
+
+/* ---------- Meta box ---------- */
+.cec-metabox-status { font-size: 14px; }
+.cec-metabox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+.cec-metabox-grid p { margin: 0; }
+.cec-metabox-grid label { display: block; font-weight: 600; margin-bottom: 3px; }
+.cec-metabox-grid input[type="text"],
+.cec-metabox-grid input[type="email"],
+.cec-metabox-grid input[type="url"],
+.cec-metabox-grid input[type="date"],
+.cec-metabox-grid input[type="time"],
+.cec-metabox-grid textarea { width: 100%; }
+.cec-metabox-full { grid-column: 1 / -1; }
+.cec-metabox-hint {
+	display: flex; align-items: center; gap: 6px;
+	margin-top: 14px; padding: 8px 12px;
+	background: #fff3e0; border: 1px solid #b25a00; border-radius: 4px; font-size: 13px;
+}
+.cec-metabox-hint .dashicons { color: #b25a00; }
+
+@media (max-width: 782px) {
+	.cec-metabox-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Flyers (v1.3) ---------- */
+.cec-card-flyer { margin-top: 14px; padding-top: 12px; border-top: 1px solid #dcdcde; }
+.cec-card-flyer-img { display: block; max-width: 260px; max-height: 360px; width: auto; height: auto; border: 1px solid #c3c4c7; border-radius: 4px; margin: 6px 0; }
+.cec-flyer-reminder {
+	display: flex; gap: 6px; align-items: flex-start;
+	padding: 8px 12px; background: #fff3e0; border: 1px solid #b25a00; border-radius: 4px; font-size: 13px;
+}
+.cec-flyer-reminder .dashicons { color: #b25a00; flex: 0 0 auto; }
+.cec-flyer-remove { color: #b00020 !important; text-decoration: underline; }
+.cec-flyer-error { color: #b00020; font-weight: 600; }
