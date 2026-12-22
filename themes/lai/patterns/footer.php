@@ -4,7 +4,7 @@
  * Slug: lai/footer
  * Categories: footer, lai
  * Block Types: core/template-part/footer
- * Description: Logo, address, office hours, phone, email, Facebook and newsletter sign-up.
+ * Description: Logo, address, bylaws link, office hours, phone, email, Facebook and newsletter sign-up.
  *
  * @package LAI
  */
@@ -26,6 +26,10 @@ $lai_logo = esc_url( get_theme_file_uri( 'assets/images/lai-logo-color.png' ) );
 
 <!-- wp:paragraph -->
 <p>723 Slocum St.<br>Lancaster, Ohio 43130</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><a href="/steering-committee/">Bylaws and Standing Rules</a></p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group --></div>
