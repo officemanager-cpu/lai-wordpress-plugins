@@ -140,6 +140,16 @@ $lai_news = lai_category_id( 'community-news' );
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"align":"center"} -->
+<p class="has-text-align-center"><strong>New: the LAI Help Line.</strong> When the office is closed, calls now ring a local member instead of a recording. Give a few hours a week from your own phone and help the next alcoholic find someone there.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons"><!-- wp:button -->
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/help-line/">Answer the LAI Help Line</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons -->
+
+<!-- wp:paragraph {"align":"center"} -->
 <p class="has-text-align-center">Four Advisory Board seats are open for June 2027. You’re welcome to <a href="https://forms.gle/pDJykgAzpqgUSf5Z9">sign up to volunteer at the LAI office</a>, or <a href="/get-involved-in-service/">see all the ways to get involved in service</a>.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
