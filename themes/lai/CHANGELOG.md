@@ -5,6 +5,9 @@
 ### Added
 - "Bylaws and Standing Rules" link in the footer, under the address. It opens the Steering Committee page, so it stays right when new versions of the documents are posted. Matches the change made on the live site on 2026-12-22.
 
+### Changed
+- The homepage line about the counties we serve now reads "Lancaster Area Intergroup (LAI) is the local service office for A.A. groups in Lancaster and Fairfield, Perry, Hocking, Athens and Vinton Counties, Ohio." It ties the short name "LAI" to the full name for people searching. Matches the live site as of 2026-12-22.
+
 ## [1.1.1] - 2026-12-19
 
 ### Fixed

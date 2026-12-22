@@ -26,7 +26,7 @@ $lai_news = lai_category_id( 'community-news' );
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"align":"center","textColor":"ink-muted"} -->
-<p class="has-text-align-center has-ink-muted-color has-text-color">Serving the A.A. groups of Fairfield, Perry, Hocking, Athens and Vinton Counties in southeastern Ohio.</p>
+<p class="has-text-align-center has-ink-muted-color has-text-color">Lancaster Area Intergroup (LAI) is the local service office for A.A. groups in Lancaster and Fairfield, Perry, Hocking, Athens and Vinton Counties, Ohio.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons {"style":{"spacing":{"blockGap":{"top":"var:preset|spacing|30","left":"var:preset|spacing|30"},"margin":{"top":"var:preset|spacing|40"}}},"layout":{"type":"flex","justifyContent":"center","flexWrap":"wrap"}} -->
