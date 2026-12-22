@@ -1,8 +1,8 @@
 # LAI Site Tools
 
-**Version 1.0.0** · GPL-2.0-or-later
+**Version 1.1.0** · GPL-2.0-or-later
 
-Three small helpers for [lancasterareaintergroup.org](https://lancasterareaintergroup.org). They work with any theme. Parts are adapted from the Area 53 Block theme (GPL-2.0-or-later), by the Area 53 Communication Services Committee.
+Four small helpers for [lancasterareaintergroup.org](https://lancasterareaintergroup.org). They work with any theme. Parts are adapted from the Area 53 Block theme (GPL-2.0-or-later), by the Area 53 Communication Services Committee.
 
 ## 1. Account names stay off the public site (Tradition Twelve)
 
@@ -38,6 +38,18 @@ On pages and posts that contain a table:
 
 The LAI Meeting Finder, the text meeting list and the Meeting Update Form are left alone. The script and styles load only on pages with a table.
 
+## 4. Site banners
+
+A thin notice bar above the header. Replaces the Open Banners plugin.
+
+- **Find it:** Site Banners in the dashboard (Editors and Administrators).
+- **Each banner has:** a message, an optional link, a color (lavender, yellow or red), every page or homepage only, optional start and end times, and an optional close button.
+- **Show it:** Publish. **Take it down:** set it to Draft or move it to the Trash, or give it an end time.
+- Pages are cached, so a script in the visitor's browser shows and hides banners on time. A banner's wording is in the page code up to a day before it starts.
+- A visitor who closes a banner won't see it again on that browser unless its wording or link changes.
+- There is no custom CSS or JavaScript box, on purpose.
+- Use first names and last initials only.
+
 ## Privacy
 
-The plugin stores one setting (`lai_st_announcement_pattern`, so the pattern is only made once) and the pattern itself. It sends nothing anywhere.
+The plugin stores one setting (`lai_st_announcement_pattern`, so the pattern is only made once) the pattern itself, and the banners. A closed banner is remembered only in the visitor's own browser. It sends nothing anywhere.

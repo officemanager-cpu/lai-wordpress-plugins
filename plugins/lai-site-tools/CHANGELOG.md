@@ -1,5 +1,10 @@
 # Changelog: LAI Site Tools
 
+## [1.1.0] - 2026-12-21
+
+### Added
+- Site banners: scheduled notice bars above the header, on every page or the homepage only, to replace the Open Banners plugin.
+
 ## [1.0.0] - 2026-12-18
 
 ### Added
