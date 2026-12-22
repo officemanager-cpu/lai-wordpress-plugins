@@ -1,32 +1,32 @@
-/* LAI Meeting Finder — scoped under .laim. Adapted from Area 53 Meeting Finder 0.5.1. */
+/* LAI Meeting Finder — scoped under .laim. Adapted from Area 53 Meeting Finder 0.7.1. */
 .laim{
-  /* Colours come from the LAI site's Portia theme palette (Site Editor > Styles > Colors):
-     theme-1 white, theme-2 cream, theme-3 tan, theme-4 brown, theme-5 navy.
-     Fixed values are fallbacks only. */
-  --lai-bg: var(--wp--preset--color--theme-2, #f2eade);
-  --lai-card: var(--wp--preset--color--theme-1, #ffffff);
-  --lai-text: var(--wp--preset--color--theme-5, #0c203b);
-  --lai-soft: #4a586b;
-  --lai-border: color-mix(in srgb, var(--lai-text) 14%, transparent);
-  --lai-primary: var(--wp--preset--color--theme-5, #0c203b);           /* filled buttons and pins */
-  --lai-primary-hover: #22395c;
+  /* Colours come from the LAI theme's palette (Appearance > Editor > Styles > Colors), so the
+     finder follows the theme and its light/dark mode: page, surface, ink, ink-muted, accent,
+     deep-purple, hairline, logo-*. Fixed values are fallbacks only. */
+  --lai-bg: var(--wp--preset--color--page, #f3ebfc);
+  --lai-card: var(--wp--preset--color--surface, #ffffff);
+  --lai-text: var(--wp--preset--color--ink, #2b1a47);
+  --lai-soft: var(--wp--preset--color--ink-muted, #5e4d7d);
+  --lai-border: var(--wp--preset--color--hairline, color-mix(in srgb, var(--lai-text) 12%, transparent));
+  --lai-primary: var(--wp--preset--color--deep-purple, #2b1a47);       /* filled buttons and pins (always dark) */
+  --lai-primary-hover: color-mix(in srgb, var(--lai-primary) 82%, #ffffff);
   --lai-on-primary: #ffffff;
-  --lai-link: var(--lai-primary);
-  --lai-tint: color-mix(in srgb, var(--wp--preset--color--theme-3, #a48060) 16%, var(--lai-card)); /* soft backgrounds */
+  --lai-link: var(--wp--preset--color--accent, #7b2fc9);
+  --lai-tint: color-mix(in srgb, var(--lai-link) 10%, var(--lai-card)); /* soft backgrounds */
   --lai-tint-strong: color-mix(in srgb, var(--lai-link) 40%, var(--lai-card));
-  --lai-accent: var(--wp--preset--color--theme-4, #876343);           /* one call to action */
-  --lai-accent-hover: #6e4f33;
+  --lai-accent: #7b2fc9;                                                /* one call to action: Link Purple */
+  --lai-accent-hover: #6424a8;
   --lai-on-accent: #ffffff;
-  --lai-accent-text: #6e4f33;
-  --lai-accent-tint: color-mix(in srgb, var(--lai-accent) 15%, var(--lai-card));
-  --lai-green: #17734a;
-  --lai-green-tint: color-mix(in srgb, var(--lai-green) 13%, var(--lai-card));
-  --lai-you: #2f80ed;
-  --lai-shadow-sm: 0 1px 2px color-mix(in srgb, var(--lai-text) 6%, transparent);
-  --lai-shadow: 0 4px 14px color-mix(in srgb, var(--lai-text) 10%, transparent);
-  --lai-shadow-lg: 0 8px 24px color-mix(in srgb, var(--lai-text) 20%, transparent);
-  --lai-pin-shadow: color-mix(in srgb, #0c203b 40%, transparent);
-  --lai-ring: color-mix(in srgb, var(--lai-primary) 30%, transparent);
+  --lai-accent-text: color-mix(in srgb, var(--wp--preset--color--logo-red, #ea5353) 70%, var(--lai-text));
+  --lai-accent-tint: color-mix(in srgb, var(--wp--preset--color--logo-red, #ea5353) 14%, var(--lai-card));
+  --lai-green: color-mix(in srgb, #1f8a5a 70%, var(--lai-text));         /* darker in light mode, lighter in dark */
+  --lai-green-tint: color-mix(in srgb, #1f8a5a 14%, var(--lai-card));
+  --lai-you: var(--wp--preset--color--logo-blue, #008eff);
+  --lai-shadow-sm: 0 1px 2px color-mix(in srgb, #2b1a47 6%, transparent);
+  --lai-shadow: 0 4px 14px color-mix(in srgb, #2b1a47 12%, transparent);
+  --lai-shadow-lg: 0 8px 24px color-mix(in srgb, #2b1a47 22%, transparent);
+  --lai-pin-shadow: color-mix(in srgb, #000000 40%, transparent);
+  --lai-ring: color-mix(in srgb, var(--lai-link) 30%, transparent);
   --lai-ring-accent: color-mix(in srgb, var(--lai-accent) 40%, transparent);
   --lai-accent-glow: color-mix(in srgb, var(--lai-accent) 30%, transparent);
   --lai-primary-glow: color-mix(in srgb, var(--lai-primary) 25%, transparent);
@@ -208,8 +208,9 @@
 .laim-next-more button:hover,.laim-next-more button:focus-visible{color:var(--lai-link);text-decoration:underline}
 .laim-next-more strong{color:var(--lai-link)}
 .laim-next-more span{color:var(--lai-soft);white-space:nowrap}
+.laim-next>*{min-width:0}
 .laim-next-none{grid-column:1/-1;padding:14px 16px;border-radius:12px;background:var(--lai-tint);color:var(--lai-text);font-weight:600}
-@media (max-width:640px){.laim-next{grid-template-columns:1fr}.laim-next-when{font-size:1.3rem}}
+@media (max-width:640px){.laim-next{grid-template-columns:minmax(0,1fr)}.laim-next-when{font-size:1.3rem}}
 @media print{.laim-near,.laim-next{display:none!important}}
 .laim select:disabled{opacity:.7;cursor:progress}
 
@@ -231,3 +232,19 @@
 .laim .laim-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip{border-left-color:var(--lai-card)}
 .laim .maplibregl-ctrl-attrib{background:color-mix(in srgb, var(--lai-card) 80%, transparent);color:var(--lai-soft)}
 .laim .maplibregl-ctrl-attrib a{color:var(--lai-soft)}
+
+/* "Show meetings near" town picker */
+.laim .laim-nearopts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;width:100%}
+.laim-nearto{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.92rem}
+.laim .laim-nearto select{width:auto;min-width:10em;font-weight:600}
+@media (max-width:640px){.laim-nearto{width:100%}.laim .laim-nearto select{flex:1}}
+
+/* meetings from Area 53's list */
+.laim-badge.src{background:transparent;border:1px solid var(--lai-border);color:var(--lai-soft);font-weight:600}
+
+/* in dark mode the filled purple and the page purple are close: give buttons an edge */
+.laim .laim-day[aria-pressed="true"],.laim .laim-view[aria-pressed="true"],.laim-btn.primary,.laim-next-card{outline:1px solid color-mix(in srgb, var(--lai-on-primary) 14%, transparent);outline-offset:-1px}
+
+/* shown until the finder draws, or if it can't */
+.laim-fallback p{margin:.5rem 0 0}
+.laim-fallback a,.laim-textlink{color:var(--lai-link);font-weight:700}

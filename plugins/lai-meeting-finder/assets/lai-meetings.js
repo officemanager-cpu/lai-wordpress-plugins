@@ -1,4 +1,4 @@
-/* LAI Meeting Finder — vanilla JS, no dependencies. Adapted from Area 53 Meeting Finder 0.5.1. */
+/* LAI Meeting Finder — vanilla JS, no dependencies. Adapted from Area 53 Meeting Finder 0.7.1. */
 (function () {
   'use strict';
 
@@ -61,7 +61,27 @@
         var cm = /(?:^|, )([^,]+), [A-Z]{2}(?: \d{5}(?:-\d{4})?)?(?:, (?:USA|United States))?$/.exec(m.formatted_address);
         if (cm) m.city = cm[1];
       }
+      // town: LAI's own region names (as the office keeps them); the city for Area 53 listings
+      m._town = m.src === 'a53' ? (m.city || m.region || '') : (m.region || m.city || '');
     });
+
+    /* ---------- towns: the middle of each town's meeting places, for "Show meetings near" ---------- */
+    var townCenter = {};
+    (function () {
+      var acc = {};
+      all.forEach(function (m) {
+        if (!m._town || !hasCoords(m)) return;
+        var a = acc[m._town] = acc[m._town] || { lat: 0, lng: 0, n: 0 };
+        a.lat += +m.latitude; a.lng += +m.longitude; a.n++;
+      });
+      Object.keys(acc).forEach(function (t) { townCenter[t] = { lat: acc[t].lat / acc[t].n, lng: acc[t].lng / acc[t].n }; });
+    })();
+    var nearTowns = Object.keys(townCenter).sort();
+    function findTown(name) {
+      if (!name) return '';
+      return nearTowns.filter(function (t) { return t.toLowerCase() === String(name).toLowerCase(); })[0] || '';
+    }
+    var homeTown = findTown(data.home || 'Lancaster');
 
     /* ---------- districts: only if 12 Step Meeting List has them for the groups ---------- */
     function dlabel(d) { return /^\d/.test(d) ? 'District ' + d : String(d); }
@@ -88,7 +108,7 @@
     // option lists
     var regions = {}, types = {};
     all.forEach(function (m) {
-      if (m.region) regions[m.region] = 1;
+      if (m._town) regions[m._town] = 1;
       (m.types || []).forEach(function (t) { if (!HIDDEN_TYPES[t] && TYPES[t]) types[t] = TYPES[t]; });
     });
     var regionList = Object.keys(regions).sort();
@@ -130,6 +150,32 @@
     })();
     var openIds = {};
 
+    // where "near" is measured from: the home town (Lancaster) unless the visitor picks another
+    // town or uses their own location (which stays in their browser)
+    function setTownRef(name) {
+      var t = findTown(name);
+      if (!t) { state.near = null; return; }
+      state.near = { lat: townCenter[t].lat, lng: townCenter[t].lng, town: t, gps: false };
+      state.sort = 'near'; state.dist = '';
+      measure();
+    }
+    function measure() {
+      all.forEach(function (m) {
+        if (!state.near || !hasCoords(m)) { m._dist = null; m._tdist = null; return; }
+        m._dist = miles(state.near.lat, state.near.lng, +m.latitude, +m.longitude);
+        var c = townCenter[m._town];
+        // meetings sort town by town: everything in the nearest town first, then the next town
+        m._tdist = c ? miles(state.near.lat, state.near.lng, c.lat, c.lng) : m._dist;
+      });
+    }
+    setTownRef(qs.get('lainear') || homeTown);
+
+    function nearTownOpts() {
+      var cur = state.near ? (state.near.gps ? '__me' : state.near.town) : '';
+      return (state.near && state.near.gps ? '<option value="__me" selected>My location</option>' : '') +
+        nearTowns.map(function (t) { return '<option value="' + esc(t) + '"' + (t === cur ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
+    }
+
     function opts(list, sel, labelFn, first) {
       return '<option value="">' + first + '</option>' + list.map(function (v) {
         return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(labelFn ? labelFn(v) : v) + '</option>';
@@ -145,10 +191,11 @@
     root.innerHTML =
       '<div class="laim-controls">' +
         '<div class="laim-near"><button type="button" class="laim-locate" aria-pressed="false">' + ICON.locate + '<span class="laim-locate-text"></span></button>' +
-          '<span class="laim-nearopts" hidden>' +
-            '<select data-f="dist" aria-label="Distance"><option value="5">Within 5 mi</option><option value="10">Within 10 mi</option><option value="25" selected>Within 25 mi</option><option value="50">Within 50 mi</option><option value="">Any distance</option></select>' +
-            '<select data-f="sort" aria-label="Sort"><option value="soon" selected>Soonest first</option><option value="near">Nearest first</option><option value="time">By day and time</option></select>' +
-            '<button type="button" class="laim-linkbtn" data-clear-near>Stop using my location</button>' +
+          '<span class="laim-nearopts">' +
+            (nearTowns.length ? '<label class="laim-nearto"><span>Show meetings near</span><select data-near aria-label="Show meetings near">' + nearTownOpts() + '</select></label>' : '') +
+            '<select data-f="dist" aria-label="Distance"><option value="5">Within 5 mi</option><option value="10">Within 10 mi</option><option value="25">Within 25 mi</option><option value="50">Within 50 mi</option><option value="">Any distance</option></select>' +
+            '<select data-f="sort" aria-label="Sort"><option value="near">Nearest first</option><option value="soon">Soonest first</option><option value="time">By day and time</option></select>' +
+            '<button type="button" class="laim-linkbtn" data-clear-near hidden>Stop using my location</button>' +
           '</span>' +
           '<span class="laim-nearmsg" role="status"></span></div>' +
         '<label class="laim-search"><span class="laim-sr">Search meetings</span>' + ICON.search +
@@ -172,10 +219,11 @@
 
     var $ = function (s) { return root.querySelector(s); };
     $('[data-f="tod"]').value = state.tod; $('[data-f="att"]').value = state.att;
+    $('[data-f="dist"]').value = state.dist; $('[data-f="sort"]').value = state.sort;
 
     function matches(m) {
       if (state.day !== 'any' && m.day !== state.day) return false;
-      if (state.region && m.region !== state.region) return false;
+      if (state.region && m._town !== state.region) return false;
       if (state.district && m._d !== state.district) return false;
       if (state.type && (m.types || []).indexOf(state.type) < 0) return false;
       if (state.att === 'in_person' && m.attendance_option === 'online') return false;
@@ -195,7 +243,8 @@
       }
       return true;
     }
-    function byNear() { return !!(state.near && state.sort !== 'time'); }
+    // "soonest first" mixes the days, so the list is not split into days
+    function byNear() { return !!(state.near && state.sort === 'soon'); }
     function sortFn(a, b) {
       if (state.near && state.sort === 'soon') {
         var ua = untilStart(a), ub = untilStart(b);
@@ -203,8 +252,10 @@
         return (a._dist == null ? 1e9 : a._dist) - (b._dist == null ? 1e9 : b._dist);
       }
       if (state.near && state.sort === 'near') {
-        var da = a._dist == null ? 1e9 : a._dist, db = b._dist == null ? 1e9 : b._dist;
-        if (Math.abs(da - db) > 0.05) return da - db;
+        // within each day: the nearest town first, its meetings in time order, then the next town
+        if (a.day !== b.day) return a.day - b.day;
+        var da = a._tdist == null ? 1e9 : a._tdist, db = b._tdist == null ? 1e9 : b._tdist;
+        if (Math.abs(da - db) > 0.3) return da - db;
       }
       return baseSort(a, b);
     }
@@ -214,8 +265,8 @@
       var soon = m.day === today && mins(m.time) >= now.minutes && mins(m.time) <= now.minutes + 60;
       var online = m.attendance_option === 'online';
       var place = online ? (m.group || 'Online meeting') : (m.location || m.group || '');
-      var dist = state.near && m._dist != null ? fmtDist(m._dist) : '';
-      var town = m.city || m.region || '';
+      var dist = state.near && state.near.gps && m._dist != null ? fmtDist(m._dist) : '';
+      var town = m._town || m.city || '';
       var where = online ? 'Online only' : [town, m._d ? dlabel(m._d) : ''].filter(Boolean).join(' · ');
       var shown = (m.types || []).filter(function (t) { return !HIDDEN_TYPES[t] && TYPES[t]; });
       var badges = '';
@@ -225,13 +276,14 @@
       if (shown.indexOf('C') > -1) badges += '<span class="laim-badge closed">Closed</span>';
       if (shown.indexOf('O') > -1) badges += '<span class="laim-badge">Open</span>';
       shown.filter(function (t) { return t !== 'C' && t !== 'O'; }).slice(0, 3).forEach(function (t) { badges += '<span class="laim-badge">' + esc(TYPES[t]) + '</span>'; });
+      if (m.src === 'a53') badges += '<span class="laim-badge src">Area 53 listing</span>';
 
-      var id = 'laim-d-' + m.id;
+      var id = 'laim-d-' + esc(m.id);
       return '<li class="laim-card' + (soon ? ' is-soon' : '') + '" data-id="' + esc(m.id) + '">' +
         '<button type="button" class="laim-head" aria-expanded="false" aria-controls="' + id + '">' +
           '<span class="laim-time">' + esc(fmtTime(m.time)) + '<small>' + esc(duration(m.time, m.end_time) || DAYS[m.day].slice(0, 3)) + '</small></span>' +
           '<span><span class="laim-name">' + esc(m.name) + '</span>' +
-            '<span class="laim-sub">' + esc(place) + (where ? ' — ' + esc(where) : '') + '</span>' +
+            '<span class="laim-sub">' + esc([place, where].filter(Boolean).join(' — ')) + '</span>' +
             (dist ? '<span class="laim-dist">' + ICON.pin + esc(dist) + (state.day === 'any' && byNear() ? ' · ' + DAYS[m.day] : '') + '</span>' : '') +
             '<span class="laim-badges">' + badges + '</span></span>' + ICON.chev +
         '</button><div class="laim-detail" id="' + id + '" hidden></div></li>';
@@ -245,7 +297,7 @@
       if (conf) out += '<a class="laim-btn primary" href="' + esc(conf) + '" target="_blank" rel="noopener">Join online</a>';
       if (isOnline && m.conference_phone) out += '<a class="laim-btn" href="tel:' + esc(String(m.conference_phone).replace(/[^\d,;#*+]/g, '')) + '">Call in: ' + esc(m.conference_phone) + '</a>';
       if (addr && m.attendance_option !== 'online') out += '<a class="laim-btn' + (conf ? '' : ' primary') + '" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addr) + '">Get directions</a>';
-      var page = safeUrl(m.url); if (page) out += '<a class="laim-btn link" href="' + esc(page) + '">Meeting page</a>';
+      var page = safeUrl(m.url); if (page) out += '<a class="laim-btn' + (m.src !== 'a53' && cfg.singlePage ? '' : ' link') + '" href="' + esc(page) + '"' + (m.src === 'a53' ? ' target="_blank" rel="noopener"' : '') + '>' + (m.src === 'a53' ? 'Meeting page on area53aa.org' : (cfg.singlePage ? 'More about this meeting' : 'Meeting page')) + '</a>';
       out += '</div>';
       if (addr && m.attendance_option !== 'online') out += '<div><h4>Address</h4><p>' + esc(m.location ? m.location + ' — ' : '') + esc(addr) + '</p>' + (m.location_notes ? '<p class="laim-notes laim-soft">' + esc(m.location_notes) + '</p>' : '') + '</div>';
       if (isOnline && (m.conference_url_notes || m.conference_phone_notes)) out += '<div><h4>Online details</h4><p class="laim-notes">' + esc([m.conference_url_notes, m.conference_phone_notes].filter(Boolean).join('\n')) + '</p></div>';
@@ -254,15 +306,23 @@
       if (fmt.length) out += '<div><h4>Format</h4><p>' + esc(fmt.join(', ')) + '</p></div>';
       var meta = [m.group ? 'Group: ' + m.group : '', m._d ? dlabel(m._d) : ''].filter(Boolean);
       if (meta.length) out += '<div><h4>Group info</h4><p>' + esc(meta.join(' · ')) + '</p></div>';
+      if (m.src === 'a53') out += '<div><p class="laim-notes laim-soft">This meeting is on Area 53\u2019s meeting list, not LAI\u2019s. For changes, please contact Area 53 through its meeting page.</p></div>';
       var fb = safeUrl(m.feedback_url); if (fb) out += '<div><a class="laim-btn link" href="' + esc(fb) + '" target="_blank" rel="noopener">Suggest a change to this listing</a></div>';
+      // LAI's own listings with no change link of their own go to LAI's update form
+      else if (m.src !== 'a53' && safeUrl(cfg.changeUrl)) out += '<p class="laim-soft">Is this your group? <a class="laim-textlink" href="' + esc(safeUrl(cfg.changeUrl)) + '">Update this listing</a></p>';
       return out;
     }
 
     function render() {
       var list = all.filter(matches).sort(sortFn);
       var active = state.q || state.region || state.district || state.type || state.att || state.tod;
-      if (!$('.laim-locate').disabled) setLocate(state.near ? 'on' : 'idle');
-      $('.laim-nearopts').hidden = !state.near;
+      var gps = !!(state.near && state.near.gps);
+      if (!$('.laim-locate').disabled) setLocate(gps ? 'on' : 'idle');
+      $('.laim-nearopts').hidden = !state.near && !nearTowns.length;
+      $('[data-clear-near]').hidden = !gps;
+      $('[data-f="dist"]').hidden = $('[data-f="sort"]').hidden = !state.near;
+      var ns = $('[data-near]');
+      if (ns) { ns.innerHTML = nearTownOpts(); if (!state.near) ns.value = ''; }
       renderNext();
       $('.laim-count').innerHTML = list.length + ' meeting' + (list.length === 1 ? '' : 's') + (state.day === 'any' ? '' : ' <span>' + (state.day === today ? 'today (' + DAYS[state.day] + ')' : 'on ' + DAYS[state.day]) + '</span>');
       $('.laim-reset').hidden = !active;
@@ -304,7 +364,7 @@
       });
       // keep the address bar in step (no history spam)
       var u = new URL(location.href), sp = u.searchParams;
-      [['q', state.q], ['view', state.view === 'map' ? 'map' : ''], ['day', state.day === today ? '' : state.day], ['region', state.region], ['district', state.district], ['type', state.type], ['att', state.att], ['tod', state.tod]].forEach(function (kv) {
+      [['q', state.q], ['near', state.near && !state.near.gps && state.near.town !== homeTown ? state.near.town : ''], ['view', state.view === 'map' ? 'map' : ''], ['day', state.day === today ? '' : state.day], ['region', state.region], ['district', state.district], ['type', state.type], ['att', state.att], ['tod', state.tod]].forEach(function (kv) {
         if (kv[1] !== '' && kv[1] != null) sp.set('lai' + kv[0], kv[1]); else sp.delete('lai' + kv[0]);
       });
       try { history.replaceState(null, '', u.pathname + (sp.toString() ? '?' + sp : '') + u.hash); } catch (e) {}
@@ -326,6 +386,14 @@
         document.head.appendChild(s);
       });
       return window.__laimLoading;
+    }
+
+    function isDark() {
+      try {
+        var c = getComputedStyle(root.querySelector('.laim-controls') || root).backgroundColor.match(/\d+(\.\d+)?/g);
+        if (c && c.length >= 3) return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) < 110;
+      } catch (e) {}
+      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
 
     function hasCoords(m) {
@@ -352,7 +420,7 @@
       mapMsg('Loading map…');
       mapReady = loadAssets().then(function () {
         var start = boundsOf(all.filter(hasCoords));
-        var dark = cfg.mapStyleDark && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = cfg.mapStyleDark && isDark();
         map = new maplibregl.Map({
           container: $('.laim-map'),
           style: dark ? cfg.mapStyleDark : cfg.mapStyle,
@@ -495,13 +563,13 @@
         clusterSig = '';
         mapMsg(placed.length ? '' : 'No in-person meetings match these filters.');
         if (youMarker) { youMarker.remove(); youMarker = null; }
-        if (state.near) {
+        if (state.near && state.near.gps) {
           var you = document.createElement('div'); you.className = 'laim-you'; you.setAttribute('aria-label', 'Your location');
           youMarker = new maplibregl.Marker({ element: you }).setLngLat([state.near.lng, state.near.lat]).addTo(map);
         }
-        var key = Object.keys(groups).sort().join('|') + (state.near ? '|you' : '');
+        var key = Object.keys(groups).sort().join('|') + (state.near && state.near.gps ? '|you' : '');
         if (placed.length && key !== lastFit) {
-          var fb = boundsOf(placed); if (state.near) fb.extend([state.near.lng, state.near.lat]);
+          var fb = boundsOf(placed); if (state.near && state.near.gps) fb.extend([state.near.lng, state.near.lat]);
           map.fitBounds(fb, { padding: 50, maxZoom: 14, duration: lastFit ? 500 : 0 });
         }
         lastFit = key;
@@ -523,7 +591,7 @@
     function setLocate(mode) {
       var btn = $('.laim-locate'), t = btn.querySelector('.laim-locate-text');
       var L = {
-        idle: ['Next meeting near me', 'The closest meetings, starting soonest'],
+        idle: ['Next meeting near me', 'Meetings closest to you first'],
         busy: ['Finding you…', 'Your browser will ask to use your location'],
         on: ['Showing meetings near you', 'Tap to stop using your location']
       }[mode];
@@ -538,13 +606,14 @@
       setLocate('busy'); nearMsg('');
       navigator.geolocation.getCurrentPosition(function (pos) {
         $('.laim-locate').disabled = false;
-        state.near = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        all.forEach(function (m) { m._dist = hasCoords(m) ? miles(state.near.lat, state.near.lng, +m.latitude, +m.longitude) : null; });
+        state.near = { lat: pos.coords.latitude, lng: pos.coords.longitude, gps: true };
+        state.sort = 'near'; $('[data-f="sort"]').value = 'near'; // their own town first
+        measure();
         // if nothing is within 25 mi, widen automatically
         var anyClose = all.some(function (m) { return m._dist != null && m._dist <= 25; });
         state.dist = anyClose ? '25' : '';
         $('[data-f="dist"]').value = state.dist;
-        nearMsg(anyClose ? '' : 'No meetings within 25 miles — showing the closest ones, soonest first.');
+        nearMsg(anyClose ? '' : 'No meetings within 25 miles — showing the closest ones first.');
         render();
         var nb = $('.laim-next');
         if (nb && !nb.hidden && nb.getBoundingClientRect().top > window.innerHeight * 0.6) nb.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -567,7 +636,7 @@
     }
     function renderNext() {
       var box = $('.laim-next');
-      if (!state.near) { box.hidden = true; box.innerHTML = ''; return; }
+      if (!state.near || !state.near.gps) { box.hidden = true; box.innerHTML = ''; return; }
       var limit = state.dist ? +state.dist : Infinity;
       var pool = all.filter(function (m) {
         if (m._dist == null || m._dist > limit) return false;
@@ -605,7 +674,10 @@
       openInList(id);
     }
     function clearNear() {
-      state.near = null; all.forEach(function (m) { delete m._dist; }); nearMsg(''); render();
+      // back to the home town (Lancaster)
+      setTownRef(homeTown);
+      $('[data-f="dist"]').value = state.dist; $('[data-f="sort"]').value = state.sort;
+      nearMsg(''); render();
     }
 
     // events
@@ -615,13 +687,19 @@
       clearTimeout(timer); timer = setTimeout(function () { state.q = e.target.value.trim(); render(); }, 120);
     });
     root.addEventListener('change', function (e) {
+      if (e.target.matches('[data-near]')) {
+        if (e.target.value === '__me') return;
+        setTownRef(e.target.value);
+        $('[data-f="dist"]').value = state.dist; $('[data-f="sort"]').value = state.sort;
+        nearMsg(''); render(); return;
+      }
       var f = e.target.dataset && e.target.dataset.f; if (!f || f === 'q') return;
       state[f] = e.target.value; render();
     });
     root.addEventListener('click', function (e) {
       var pill = e.target.closest('.laim-day');
       if (pill) { state.day = pill.dataset.day === 'any' ? 'any' : +pill.dataset.day; render(); return; }
-      if (e.target.closest('.laim-locate')) { if (state.near) clearNear(); else locate(); return; }
+      if (e.target.closest('.laim-locate')) { if (state.near && state.near.gps) clearNear(); else locate(); return; }
       if (e.target.closest('[data-clear-near]')) { clearNear(); return; }
       var vb = e.target.closest('.laim-view');
       if (vb) { state.view = vb.dataset.view; render(); return; }

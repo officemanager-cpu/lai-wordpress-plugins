@@ -7,6 +7,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 $laim_settings = laim_settings();
+// load the finder's styles in the page head, so the page is laid out from the first paint
+wp_enqueue_style('laim', LAIM_URL . 'assets/css/lai-meetings.css', [], LAIM_VERSION);
 function_exists('tsml_header') ? tsml_header() : get_header();
 ?>
 <div class="laim-page">
