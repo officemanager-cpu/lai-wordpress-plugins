@@ -1,0 +1,135 @@
+/* LAI Meeting Finder: one meeting's own page (templates/meeting-single.php). Scoped under .laims.
+   Adapted from Area 53 Meeting Finder 0.7.1. */
+.laims{
+  /* Colours come from the LAI theme's palette, so the page follows its light/dark mode.
+     Fixed values are fallbacks only. */
+  --lai-bg: var(--wp--preset--color--page, #f3ebfc);
+  --lai-card: var(--wp--preset--color--surface, #ffffff);
+  --lai-text: var(--wp--preset--color--ink, #2b1a47);
+  --lai-soft: var(--wp--preset--color--ink-muted, #5e4d7d);
+  --lai-border: var(--wp--preset--color--hairline, color-mix(in srgb, var(--lai-text) 12%, transparent));
+  --lai-primary: var(--wp--preset--color--deep-purple, #2b1a47); /* always dark */
+  --lai-primary-hover: color-mix(in srgb, var(--lai-primary) 82%, #ffffff);
+  --lai-on-primary: #ffffff;
+  --lai-link: var(--wp--preset--color--accent, #7b2fc9);
+  --lai-tint: color-mix(in srgb, var(--lai-link) 10%, var(--lai-card));
+  --lai-radius: var(--wp--custom--radius--small, 10px);
+  --lai-radius-lg: var(--wp--custom--radius--medium, 14px);
+  --lai-radius-xl: var(--wp--custom--radius--large, 18px);
+  --lai-wide: 1100px;
+  --lai-pad: clamp(1.25rem, 3vw, 2.5rem);
+  display:block; width:100%; box-sizing:border-box; color:var(--lai-text); line-height:1.6;
+}
+.laims *,.laims *::before,.laims *::after{box-sizing:border-box}
+.laims [hidden]{display:none!important}
+.laims:focus{outline:none}
+.laims h1,.laims h2,.laims h3,.laims p,.laims ul,.laims dl,.laims dd{margin:0}
+.laims ul{list-style:none;padding:0}
+.laims a{color:var(--lai-link)}
+.laims a:hover{color:var(--lai-text)}
+.laims svg{width:1.15em;height:1.15em;flex:none}
+.laims-wrap{max-width:var(--lai-wide);margin-inline:auto;padding-inline:var(--lai-pad)}
+.laims-soft{color:var(--lai-soft);font-size:1rem}
+
+/* "Skip to content": hidden until it has keyboard focus */
+.laims-skip{position:absolute;left:-9999px;top:0;z-index:100000;padding:.75rem 1rem;border-radius:0 0 var(--wp--custom--radius--small, 10px) 0;background:var(--wp--preset--color--surface);color:var(--wp--preset--color--accent);font-weight:700}
+.laims-skip:focus{left:0}
+
+/* The tinted band: name, and either the day and time or the group's days */
+.laims-hero{background:var(--lai-tint);padding-block:1rem clamp(1.75rem, 4vw, 2.5rem)}
+.laims-hero .laims-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:1rem}
+.laims-back{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;font-weight:700}
+.laims-title{font-size:var(--wp--preset--font-size--xx-large, clamp(2.375rem, 5vw, 3.5rem));font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.laims-lede{font-size:var(--wp--preset--font-size--large, 1.3125rem);font-weight:600}
+.laims-when{font-size:clamp(1.625rem, 3.2vw, 2.25rem);font-weight:800;line-height:1.2;letter-spacing:-.01em}
+.laims-badges{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .9rem}
+.laims-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.05rem .9rem .05rem .65rem;border:2px solid var(--lai-link);border-radius:999px;color:var(--lai-link);font-weight:700;font-size:1rem}
+.laims-chip{display:inline-flex;align-items:center;min-height:2rem;padding:.05rem .9rem;border-radius:999px;background:var(--lai-tint);font-weight:600;font-size:1rem}
+.laims-next{min-height:2.25rem;font-weight:700}
+.laims-hero .laims-chip,.laims-next{background:var(--lai-card)}
+
+/* The group's days, as tabs */
+.laims-hero nav{align-self:stretch}
+.laims-week{display:grid;grid-template-columns:repeat(auto-fit, minmax(8.5rem, 1fr));gap:.6rem}
+.laims-day{display:block;height:100%;padding:.85rem .9rem 1rem;border:1px solid var(--lai-border);border-radius:var(--lai-radius-lg);background:var(--lai-card);color:var(--lai-text)!important;text-decoration:none}
+.laims-day[href]:hover{border-color:var(--lai-link)}
+.laims-day.is-current{outline:1px solid color-mix(in srgb, var(--lai-on-primary) 14%, transparent);outline-offset:-3px;background:var(--lai-primary);border:2px solid var(--lai-link);color:var(--lai-on-primary)!important}
+.laims-day-name{display:block;font-size:1rem;font-weight:700;color:var(--lai-soft)}
+.laims-day-time{display:block;font-size:1.5rem;font-weight:800;line-height:1.25}
+.laims-day-sub{display:block;margin-top:.3rem;font-size:.9375rem;line-height:1.35;color:var(--lai-soft)}
+.laims-day-here{display:block;font-size:.9375rem;font-weight:700}
+.laims-day.is-current .laims-day-name,.laims-day.is-current .laims-day-sub{color:var(--lai-on-primary)}
+
+/* Body */
+.laims-body{display:flex;flex-direction:column;gap:2rem;padding-block:clamp(1.5rem, 3.5vw, 2.25rem) 1rem}
+.laims-body h2{font-size:clamp(1.5rem, 2.6vw, 1.875rem);font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.laims-body section{display:flex;flex-direction:column;gap:.9rem}
+.laims-row{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.laims-grid{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:1.5rem;align-items:start}
+.laims-col{display:flex;flex-direction:column;gap:1.5rem}
+.laims-card{padding:1.5rem;border:1px solid var(--lai-border);border-radius:var(--lai-radius-lg);background:var(--lai-card)}
+.laims-map{height:220px;border:1px solid var(--lai-border);border-radius:var(--lai-radius);overflow:hidden;background:var(--lai-bg)}
+.laims-map .maplibregl-ctrl-attrib{background:color-mix(in srgb, var(--lai-card) 80%, transparent);color:var(--lai-soft)}
+.laims-map .maplibregl-ctrl-attrib a{color:var(--lai-soft)}
+.laims-pin{width:26px;height:33px}
+.laims-pin span{display:block;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--lai-primary);border:3px solid var(--lai-on-primary);box-shadow:0 2px 6px color-mix(in srgb, var(--lai-text) 40%, transparent)}
+.laims-place strong{font-size:var(--wp--preset--font-size--large, 1.3125rem);line-height:1.3}
+.laims-note{padding:.6rem .85rem;border-radius:var(--lai-radius);background:var(--lai-tint);font-size:1rem}
+.laims-types{display:flex;flex-direction:column;gap:.9rem}
+.laims-types > div{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .9rem}
+.laims-types dd{flex:1 1 15rem}
+.laims-chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.laims-groupnote{padding-top:.9rem;border-top:1px solid var(--lai-border)}
+
+/* Buttons */
+.laims-actions,.laims-tools{display:flex;flex-direction:column;gap:.75rem}
+.laims-label{font-weight:700}
+.laims-pair{display:flex;flex-wrap:wrap;gap:.75rem}
+.laims-pair > *{flex:1 1 8rem}
+.laims-pair .laims-btn{padding-inline:.6rem;white-space:nowrap}
+.laims-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.4rem 1.2rem;border:2px solid var(--lai-link);border-radius:var(--lai-radius);background:transparent;color:var(--lai-link)!important;font:inherit;font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer}
+.laims-btn:hover{background:var(--lai-tint)}
+.laims-btn.is-primary{background:var(--lai-primary);border-color:var(--lai-primary);color:var(--lai-on-primary)!important}
+.laims-btn.is-primary:hover{background:var(--lai-primary-hover);border-color:var(--lai-primary-hover)}
+.laims-wide{width:100%}
+.laims-status:empty{display:none}
+.laims-status{font-weight:600}
+
+/* Other meetings */
+.laims-list{display:flex;flex-direction:column;gap:.75rem}
+.laims-cards{display:grid;grid-template-columns:repeat(auto-fit, minmax(15rem, 1fr));gap:1rem}
+.laims-item{position:relative;padding:1.1rem 1.25rem;border:1px solid var(--lai-border);border-radius:var(--lai-radius-lg);background:var(--lai-card)}
+.laims-item:hover{border-color:var(--lai-link)}
+.laims-item h3{font-size:var(--wp--preset--font-size--large, 1.3125rem);font-weight:800;line-height:1.2}
+.laims-item h3 a{color:var(--lai-text);text-decoration-color:var(--lai-link)}
+.laims-item h3 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.laims-item-when{font-size:1rem;font-weight:700;color:var(--lai-link)}
+.laims-list .laims-item{display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:.15rem 1.25rem;align-items:baseline}
+.laims-list .laims-item .laims-soft{grid-column:1 / -1}
+.laims-more{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+
+/* Newcomer line and source */
+.laims-new{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.75rem;padding:1.5rem 1.75rem;border-radius:var(--lai-radius-xl);border:1px solid var(--lai-border);background:var(--lai-card)}
+.laims-new > div{flex:1 1 19rem}
+.laims-new h2{font-size:1.5rem}
+.laims-new-links{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;font-weight:700}
+.laims-new-links a{display:inline-flex;align-items:center;min-height:44px}
+.laims-source{color:var(--lai-soft);font-size:1rem}
+
+@media (max-width: 781px){
+  .laims-grid{grid-template-columns:minmax(0, 1fr)}
+  .laims-card{padding:1.25rem}
+  /* days become a list: day, time and a short line across each row */
+  .laims-week{grid-template-columns:minmax(0, 1fr);gap:.5rem}
+  .laims-day{display:grid;grid-template-columns:3.25rem 5.25rem minmax(0, 1fr);align-items:baseline;gap:.25rem .5rem;min-height:44px;padding:.6rem .9rem}
+  .laims-day-name{color:inherit;font-weight:800}
+  .laims-day-time{font-size:1.125rem;font-weight:700}
+  .laims-day-sub{margin-top:0}
+  .laims-day-here{display:none}
+  .laims-list .laims-item{grid-template-columns:minmax(0, 1fr)}
+}
+
+@media print{
+  .laims-back,.laims-actions,.laims-map,.laims-new,.laims-more,.laims-week .laims-day:not(.is-current){display:none!important}
+  .laims-hero{background:none;padding-block:0}
+}

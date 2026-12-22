@@ -2,9 +2,9 @@
 /**
  * Plugin Name: LAI Meeting Finder
  * Description: A friendly meeting finder for Lancaster Area Intergroup, with a free OpenFreeMap map and "Next meeting near me". Reads its meetings from 12 Step Meeting List (never changes them). Use the [lai_meetings] shortcode, or show it at /meetings from Settings > LAI Meeting Finder.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires Plugins: 12-step-meeting-list
- * Author: Lancaster Area Intergroup (adapted from Area 53 Meeting Finder 0.5.1)
+ * Author: Lancaster Area Intergroup (adapted from Area 53 Meeting Finder 0.7.1)
  * License: GPL-2.0-or-later
  */
 
@@ -12,11 +12,15 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('LAIM_VERSION', '1.1.0');
+define('LAIM_VERSION', '1.2.0');
 define('LAIM_URL', plugin_dir_url(__FILE__));
 define('LAIM_CACHE_KEY', 'laim_meetings_v1');
 
+define('LAIM_PHONE', '(740) 653-4869'); // the LAI office's public number
+define('LAIM_PHONE_TEL', '+17406534869');
+
 require_once __DIR__ . '/includes/area53.php';
+require_once __DIR__ . '/includes/meeting-single.php';
 
 /**
  * A fingerprint of 12 Step Meeting List's own cache file. TSML rewrites that file after
@@ -144,6 +148,10 @@ function laim_shortcode($atts)
         'filter' => in_array($atts['filter'], ['district', 'region', 'both'], true) ? $atts['filter'] : 'region',
         'defaultView' => $atts['view'] === 'map' ? 'map' : 'list',
         'openMeeting' => (int) $atts['open'],
+        // LAI's own form, for listings with no change link of their own
+        'changeUrl' => laim_change_url(),
+        // "More about this meeting" only when each meeting really has its own page
+        'singlePage' => laim_settings()['takeover'] && laim_settings()['singles'] && laim_settings()['single_page'],
         'center' => [-82.5993, 39.7137], // Lancaster, Ohio
     ];
 
@@ -163,11 +171,36 @@ function laim_shortcode($atts)
     $json = wp_json_encode(['data' => $payload, 'config' => $config], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
     return '<div class="laim" id="' . esc_attr($id) . '" data-laim>'
-        . '<noscript>Please enable JavaScript to use the meeting finder.</noscript>'
+        . laim_fallback_html()
         . '<script type="application/json" class="laim-data">' . $json . '</script>'
         . '</div>';
 }
 add_shortcode('lai_meetings', 'laim_shortcode');
+
+/** Where a group goes to change its listing. Filter laim_change_url to change it ('' hides the link). */
+function laim_change_url()
+{
+    return esc_url_raw((string) apply_filters('laim_change_url', home_url('/update-your-meeting/')));
+}
+
+/**
+ * Shown inside the finder box until the finder draws itself (lai-meetings.js replaces everything
+ * in the box). It stays when JavaScript is off, slow or fails, so there is always a way to find
+ * a meeting. Filter laim_fallback_html to change it, or return '' to show nothing.
+ */
+function laim_fallback_html()
+{
+    $list = is_page('meeting-finder')
+        ? '<p>Open the weekly meeting schedule further down this page</p>'
+        : '<p><a href="' . esc_url(home_url('/meeting-finder/')) . '">See the weekly meeting schedule as a plain list</a></p>';
+    $html = '<div class="laim-empty laim-fallback">'
+        . '<strong>The meeting list is loading.</strong>'
+        . '<p>If it doesn&rsquo;t appear, you can still find a meeting:</p>'
+        . '<p>Call LAI: <a href="tel:' . LAIM_PHONE_TEL . '">' . LAIM_PHONE . '</a></p>'
+        . $list
+        . '</div>';
+    return wp_kses_post((string) apply_filters('laim_fallback_html', $html));
+}
 
 /* -------------------------------------------------------------------------------------------
  * Optional: use this finder for the /meetings page that 12 Step Meeting List serves.
@@ -181,6 +214,9 @@ function laim_settings()
     return [
         'takeover' => !empty($s['takeover']),
         'singles' => !isset($s['singles']) || !empty($s['singles']),
+        // 1.2.0: each meeting's page is a page for that one meeting. Off keeps the finder opened on
+        // that meeting. Admins can look first at /meetings/<meeting>/?laipreview=1.
+        'single_page' => !empty($s['single_page']),
         'heading' => isset($s['heading']) ? (string) $s['heading'] : 'Find a Meeting',
         'atts' => isset($s['atts']) ? (string) $s['atts'] : '',
         'home' => isset($s['home']) && $s['home'] !== '' ? (string) $s['home'] : 'Lancaster',
@@ -213,10 +249,29 @@ add_filter('template_include', function ($template) {
         return __DIR__ . '/templates/meetings-page.php';
     }
     if (is_singular('tsml_meeting') && laim_settings()['singles']) {
-        return __DIR__ . '/templates/meetings-page.php';
+        return laim_is_single_page() ? __DIR__ . '/templates/meeting-single.php' : __DIR__ . '/templates/meetings-page.php';
     }
     return $template;
 }, 99);
+
+/** True when this request shows a meeting's own page (switched on, or an admin's ?laipreview=1). */
+function laim_is_single_page()
+{
+    static $answer = null;
+    if ($answer === null) {
+        $s = laim_settings();
+        $answer = is_singular('tsml_meeting') && laim_should_take_over() && $s['singles'] && ($s['single_page'] || laim_is_preview())
+            && (bool) laim_single_find(get_queried_object_id());
+    }
+    return $answer;
+}
+
+// A "Skip to content" link, first thing on the meeting's page (the page has its own <main>).
+add_action('wp_body_open', function () {
+    if (laim_is_single_page()) {
+        echo '<a class="laims-skip" href="#laim-main">Skip to content</a>';
+    }
+}, 0);
 
 /** The finder for the /meetings page, with the defaults from Settings. */
 function laim_page_finder()
@@ -241,6 +296,7 @@ add_action('admin_init', function () {
             return [
                 'takeover' => !empty($v['takeover']) ? 1 : 0,
                 'singles' => !empty($v['singles']) ? 1 : 0,
+                'single_page' => !empty($v['single_page']) ? 1 : 0,
                 'heading' => sanitize_text_field(isset($v['heading']) ? $v['heading'] : ''),
                 'atts' => sanitize_text_field(wp_unslash(isset($v['atts']) ? str_replace(['“', '”', '″'], '"', $v['atts']) : '')),
                 'home' => sanitize_text_field(isset($v['home']) ? $v['home'] : 'Lancaster'),
@@ -274,8 +330,10 @@ function laim_settings_page()
                 <tr>
                     <th scope="row">Each meeting's page</th>
                     <td>
-                        <label><input type="checkbox" name="laim_settings[singles]" value="1" <?php checked($s['singles']); ?>> Also use it for each meeting's own page (opens the finder on that meeting)</label>
+                        <label><input type="checkbox" name="laim_settings[singles]" value="1" <?php checked($s['singles']); ?>> Also use it for each meeting's own page</label>
                         <p class="description">Meeting addresses (such as /meetings/meeting-name/) stay the same, so old links and bookmarks still work.</p>
+                        <p><label><input type="checkbox" name="laim_settings[single_page]" value="1" <?php checked($s['single_page']); ?>> New meeting page: show a page for that one meeting (day and time, map, directions, other meetings there)</label></p>
+                        <p class="description">Off until you tick it. Untick to go back to opening the finder on that meeting. <strong>Try it first:</strong> while logged in as an admin, add <code>?laipreview=1</code> to any meeting's address. Only logged-in admins see that preview.</p>
                     </td>
                 </tr>
                 <tr>

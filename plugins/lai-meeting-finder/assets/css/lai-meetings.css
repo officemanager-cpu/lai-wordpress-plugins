@@ -1,4 +1,4 @@
-/* LAI Meeting Finder — scoped under .laim. Adapted from Area 53 Meeting Finder 0.5.1. */
+/* LAI Meeting Finder — scoped under .laim. Adapted from Area 53 Meeting Finder 0.7.1. */
 .laim{
   /* Colours come from the LAI theme's palette (Appearance > Editor > Styles > Colors), so the
      finder follows the theme and its light/dark mode: page, surface, ink, ink-muted, accent,
@@ -208,8 +208,9 @@
 .laim-next-more button:hover,.laim-next-more button:focus-visible{color:var(--lai-link);text-decoration:underline}
 .laim-next-more strong{color:var(--lai-link)}
 .laim-next-more span{color:var(--lai-soft);white-space:nowrap}
+.laim-next>*{min-width:0}
 .laim-next-none{grid-column:1/-1;padding:14px 16px;border-radius:12px;background:var(--lai-tint);color:var(--lai-text);font-weight:600}
-@media (max-width:640px){.laim-next{grid-template-columns:1fr}.laim-next-when{font-size:1.3rem}}
+@media (max-width:640px){.laim-next{grid-template-columns:minmax(0,1fr)}.laim-next-when{font-size:1.3rem}}
 @media print{.laim-near,.laim-next{display:none!important}}
 .laim select:disabled{opacity:.7;cursor:progress}
 
@@ -243,3 +244,7 @@
 
 /* in dark mode the filled purple and the page purple are close: give buttons an edge */
 .laim .laim-day[aria-pressed="true"],.laim .laim-view[aria-pressed="true"],.laim-btn.primary,.laim-next-card{outline:1px solid color-mix(in srgb, var(--lai-on-primary) 14%, transparent);outline-offset:-1px}
+
+/* shown until the finder draws, or if it can't */
+.laim-fallback p{margin:.5rem 0 0}
+.laim-fallback a,.laim-textlink{color:var(--lai-link);font-weight:700}

@@ -1,7 +1,7 @@
 === LAI Meeting Finder ===
-Version: 1.1.0
+Version: 1.2.0
 Requires: 12 Step Meeting List plugin (active)
-Adapted from: Area 53 Meeting Finder 0.5.1 (Area 53 web team), GPL-2.0-or-later
+Adapted from: Area 53 Meeting Finder 0.7.1 (Area 53 web team), GPL-2.0-or-later
 
 A friendly meeting finder in the LAI site's colours. Meetings are still managed in
 12 Step Meeting List; this plugin only displays them and never changes them.
@@ -58,6 +58,9 @@ hairline), so the finder follows the theme and its light/dark mode. The map swit
 dark style when the page is dark.
 
 == Changes ==
+1.2.0 - Each meeting can have its own page (Settings > New meeting page, off until ticked; preview
+        with ?laipreview=1). Phone number and plain list shown if the finder can't load. "Update
+        this listing" link on LAI's meetings. From Area 53 Meeting Finder 0.7.1.
 1.1.0 - "Show meetings near" town picker, Lancaster first; near me lists your own town first;
         Area 53 meetings near Lancaster; colours from the new LAI theme; dark map in dark mode.
 1.0.0 - First LAI version, adapted from Area 53 Meeting Finder 0.5.1.

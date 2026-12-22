@@ -1,4 +1,4 @@
-/* LAI Meeting Finder — vanilla JS, no dependencies. Adapted from Area 53 Meeting Finder 0.5.1. */
+/* LAI Meeting Finder — vanilla JS, no dependencies. Adapted from Area 53 Meeting Finder 0.7.1. */
 (function () {
   'use strict';
 
@@ -278,7 +278,7 @@
       shown.filter(function (t) { return t !== 'C' && t !== 'O'; }).slice(0, 3).forEach(function (t) { badges += '<span class="laim-badge">' + esc(TYPES[t]) + '</span>'; });
       if (m.src === 'a53') badges += '<span class="laim-badge src">Area 53 listing</span>';
 
-      var id = 'laim-d-' + m.id;
+      var id = 'laim-d-' + esc(m.id);
       return '<li class="laim-card' + (soon ? ' is-soon' : '') + '" data-id="' + esc(m.id) + '">' +
         '<button type="button" class="laim-head" aria-expanded="false" aria-controls="' + id + '">' +
           '<span class="laim-time">' + esc(fmtTime(m.time)) + '<small>' + esc(duration(m.time, m.end_time) || DAYS[m.day].slice(0, 3)) + '</small></span>' +
@@ -297,7 +297,7 @@
       if (conf) out += '<a class="laim-btn primary" href="' + esc(conf) + '" target="_blank" rel="noopener">Join online</a>';
       if (isOnline && m.conference_phone) out += '<a class="laim-btn" href="tel:' + esc(String(m.conference_phone).replace(/[^\d,;#*+]/g, '')) + '">Call in: ' + esc(m.conference_phone) + '</a>';
       if (addr && m.attendance_option !== 'online') out += '<a class="laim-btn' + (conf ? '' : ' primary') + '" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addr) + '">Get directions</a>';
-      var page = safeUrl(m.url); if (page) out += '<a class="laim-btn link" href="' + esc(page) + '"' + (m.src === 'a53' ? ' target="_blank" rel="noopener"' : '') + '>' + (m.src === 'a53' ? 'Meeting page on area53aa.org' : 'Meeting page') + '</a>';
+      var page = safeUrl(m.url); if (page) out += '<a class="laim-btn' + (m.src !== 'a53' && cfg.singlePage ? '' : ' link') + '" href="' + esc(page) + '"' + (m.src === 'a53' ? ' target="_blank" rel="noopener"' : '') + '>' + (m.src === 'a53' ? 'Meeting page on area53aa.org' : (cfg.singlePage ? 'More about this meeting' : 'Meeting page')) + '</a>';
       out += '</div>';
       if (addr && m.attendance_option !== 'online') out += '<div><h4>Address</h4><p>' + esc(m.location ? m.location + ' — ' : '') + esc(addr) + '</p>' + (m.location_notes ? '<p class="laim-notes laim-soft">' + esc(m.location_notes) + '</p>' : '') + '</div>';
       if (isOnline && (m.conference_url_notes || m.conference_phone_notes)) out += '<div><h4>Online details</h4><p class="laim-notes">' + esc([m.conference_url_notes, m.conference_phone_notes].filter(Boolean).join('\n')) + '</p></div>';
@@ -308,6 +308,8 @@
       if (meta.length) out += '<div><h4>Group info</h4><p>' + esc(meta.join(' · ')) + '</p></div>';
       if (m.src === 'a53') out += '<div><p class="laim-notes laim-soft">This meeting is on Area 53\u2019s meeting list, not LAI\u2019s. For changes, please contact Area 53 through its meeting page.</p></div>';
       var fb = safeUrl(m.feedback_url); if (fb) out += '<div><a class="laim-btn link" href="' + esc(fb) + '" target="_blank" rel="noopener">Suggest a change to this listing</a></div>';
+      // LAI's own listings with no change link of their own go to LAI's update form
+      else if (m.src !== 'a53' && safeUrl(cfg.changeUrl)) out += '<p class="laim-soft">Is this your group? <a class="laim-textlink" href="' + esc(safeUrl(cfg.changeUrl)) + '">Update this listing</a></p>';
       return out;
     }
 
