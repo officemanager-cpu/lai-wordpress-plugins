@@ -2,7 +2,7 @@
 /**
  * Plugin Name: LAI Meeting Finder
  * Description: A friendly meeting finder for Lancaster Area Intergroup, with a free OpenFreeMap map and "Next meeting near me". Reads its meetings from 12 Step Meeting List (never changes them). Use the [lai_meetings] shortcode, or show it at /meetings from Settings > LAI Meeting Finder.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires Plugins: 12-step-meeting-list
  * Author: Lancaster Area Intergroup (adapted from Area 53 Meeting Finder 0.5.1)
  * License: GPL-2.0-or-later
@@ -12,9 +12,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('LAIM_VERSION', '1.0.0');
+define('LAIM_VERSION', '1.1.0');
 define('LAIM_URL', plugin_dir_url(__FILE__));
 define('LAIM_CACHE_KEY', 'laim_meetings_v1');
+
+require_once __DIR__ . '/includes/area53.php';
 
 /**
  * A fingerprint of 12 Step Meeting List's own cache file. TSML rewrites that file after
@@ -118,13 +120,18 @@ function laim_shortcode($atts)
         'view' => 'list',
         'map' => 'yes',
         'map_style' => 'positron',
-        'map_style_dark' => '',
+        'map_style_dark' => 'dark',
         'open' => '',
     ], $atts, 'lai_meetings');
     $payload = laim_get_payload();
     if (!$payload) {
         return '<p class="laim-error">The 12 Step Meeting List plugin must be active to show meetings.</p>';
     }
+    $extra = laim_external_for_page($payload['meetings']);
+    if ($extra) {
+        $payload['meetings'] = array_merge($payload['meetings'], $extra);
+    }
+    $payload['home'] = laim_settings()['home'];
 
     wp_enqueue_style('laim', LAIM_URL . 'assets/css/lai-meetings.css', [], LAIM_VERSION);
     wp_enqueue_script('laim', LAIM_URL . 'assets/lai-meetings.js', [], LAIM_VERSION, ['in_footer' => true]);
@@ -176,6 +183,10 @@ function laim_settings()
         'singles' => !isset($s['singles']) || !empty($s['singles']),
         'heading' => isset($s['heading']) ? (string) $s['heading'] : 'Find a Meeting',
         'atts' => isset($s['atts']) ? (string) $s['atts'] : '',
+        'home' => isset($s['home']) && $s['home'] !== '' ? (string) $s['home'] : 'Lancaster',
+        'a53' => !isset($s['a53']) || !empty($s['a53']),
+        'a53_url' => !empty($s['a53_url']) ? (string) $s['a53_url'] : LAIM_A53_DEFAULT_URL,
+        'a53_miles' => isset($s['a53_miles']) && (int) $s['a53_miles'] > 0 ? (int) $s['a53_miles'] : 25,
     ];
 }
 
@@ -232,6 +243,10 @@ add_action('admin_init', function () {
                 'singles' => !empty($v['singles']) ? 1 : 0,
                 'heading' => sanitize_text_field(isset($v['heading']) ? $v['heading'] : ''),
                 'atts' => sanitize_text_field(wp_unslash(isset($v['atts']) ? str_replace(['“', '”', '″'], '"', $v['atts']) : '')),
+                'home' => sanitize_text_field(isset($v['home']) ? $v['home'] : 'Lancaster'),
+                'a53' => !empty($v['a53']) ? 1 : 0,
+                'a53_url' => esc_url_raw(isset($v['a53_url']) && $v['a53_url'] !== '' ? $v['a53_url'] : LAIM_A53_DEFAULT_URL, ['https']),
+                'a53_miles' => max(1, min(100, (int) (isset($v['a53_miles']) ? $v['a53_miles'] : 25))),
             ];
         },
     ]);
@@ -272,6 +287,21 @@ function laim_settings_page()
                     <th scope="row"><label for="laim-atts">Options</label></th>
                     <td><input type="text" class="regular-text code" id="laim-atts" name="laim_settings[atts]" value="<?php echo esc_attr($s['atts']); ?>" placeholder='day="today" map_style="positron"'>
                         <p class="description">The same options as the shortcode, for example <code>day="any"</code> or <code>view="map"</code>.</p></td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="laim-home">Start near</label></th>
+                    <td><input type="text" class="regular-text" id="laim-home" name="laim_settings[home]" value="<?php echo esc_attr($s['home']); ?>">
+                        <p class="description">The town listed first when the page opens. Visitors can pick another town (such as Logan) or tap "Next meeting near me".</p></td>
+                </tr>
+                <tr>
+                    <th scope="row">Area 53 meetings</th>
+                    <td>
+                        <label><input type="checkbox" name="laim_settings[a53]" value="1" <?php checked($s['a53']); ?>> Also show Area 53's in-person meetings within
+                            <input type="number" min="1" max="100" style="width:5em" name="laim_settings[a53_miles]" value="<?php echo esc_attr($s['a53_miles']); ?>"> miles of Lancaster</label>
+                        <p class="description">Read from Area 53's public meeting list and shown with an "Area 53 listing" label. They are only shown here: they are never added to LAI's own meeting list, the printable list, or the Meeting Guide feed. Meetings LAI already lists are skipped.</p>
+                        <p><label for="laim-a53-url">Area 53 feed address</label><br><input type="url" class="regular-text code" id="laim-a53-url" name="laim_settings[a53_url]" value="<?php echo esc_attr($s['a53_url']); ?>"></p>
+                        <p class="description"><?php echo esc_html(laim_external_status_text()); ?> Saving this page reads the list again; it also refreshes by itself twice a day.</p>
+                    </td>
                 </tr>
             </table>
             <?php submit_button(); ?>
