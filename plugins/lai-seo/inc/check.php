@@ -60,11 +60,14 @@ function lai_seo_check() {
 	if ( ! lai_seo_meetings() ) {
 		$add( 'fix', 'No meetings were found. Is 12 Step Meeting List turned on?' );
 	}
-	$street = strtolower( strtok( $f['street'], ' ' ) );
+	// House number and street name only: maps differ on "St." or "Ave" for the office, and that's fine.
+	$street = function ( $text ) {
+		return implode( ' ', array_slice( preg_split( '/[\s.,]+/', strtolower( trim( $text ) ) ), 0, 2 ) );
+	};
+	$office = $street( $f['street'] );
 	$odd    = array();
 	foreach ( lai_seo_meetings() as $m ) {
-		// Same house number and town as the office, but the street is written another way.
-		if ( $street && $m['town'] === $f['city'] && strtolower( strtok( $m['street'], ' ' ) ) === $street && rtrim( strtolower( $m['street'] ), '.' ) !== rtrim( strtolower( $f['street'] ), '.' ) ) {
+		if ( $office && $m['town'] === $f['city'] && strtok( $street( $m['street'] ), ' ' ) === strtok( $office, ' ' ) && $street( $m['street'] ) !== $office ) {
 			$odd[ $m['street'] ] = true;
 		}
 	}
