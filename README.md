@@ -10,6 +10,7 @@ Custom WordPress plugins, and the site's theme, for the Lancaster Area Intergrou
 | LAI Meeting List (Text Version) | [`plugins/lai-meeting-list-html`](plugins/lai-meeting-list-html) | 1.0.1 | `[lai_meetings_list]` prints the whole weekly schedule as plain text below the meeting finder, for search engines and screen readers |
 | LAI FAQ Schema | [`plugins/lai-faq-schema`](plugins/lai-faq-schema) | 1.0.0 | Adds FAQ structured data to the "FAQs about LAI and AA" page, built from its H3 questions |
 | LAI SEO Tweaks | [`plugins/lai-seo-tweaks`](plugins/lai-seo-tweaks) | 1.0.0 | Turns off Rank Math sitemap caching so the sitemap always lists current pages |
+| LAI SEO | [`plugins/lai-seo`](plugins/lai-seo) | 1.0.0 | Titles, descriptions, office facts, meeting details, sitemap, `llms.txt`, redirects and a freshness check. Replaces Rank Math; waits while it is on |
 | LAI Site Tools | [`plugins/lai-site-tools`](plugins/lai-site-tools) | 1.1.0 | Keeps account names off the public site (Tradition Twelve), a Home page announcement edited in the block editor, scheduled notice banners above the header, and wide tables that work on phones (adapted from the Area 53 Block theme) |
 
 Each plugin folder has its own README and CHANGELOG.
@@ -29,6 +30,7 @@ plugins/
   lai-faq-schema/
   lai-seo-tweaks/
   lai-site-tools/
+  lai-seo/
 themes/
   lai/                    the site's block theme; the folder name is the theme slug
 ```
@@ -46,6 +48,7 @@ zip -r ../lai-meeting-list-html.zip lai-meeting-list-html -x '*/README.md' '*/CH
 zip -r ../lai-faq-schema.zip lai-faq-schema -x '*/README.md' '*/CHANGELOG.md'
 zip -r ../lai-seo-tweaks.zip lai-seo-tweaks -x '*/README.md' '*/CHANGELOG.md'
 zip -r ../lai-site-tools.zip lai-site-tools -x '*/README.md' '*/CHANGELOG.md'
+zip -r ../lai-seo.zip lai-seo -x '*/README.md' '*/CHANGELOG.md'
 ```
 
 The theme is zipped the same way from the `themes/` folder: `cd themes && zip -r ../lai-theme.zip lai -x '*/README.md' '*/CHANGELOG.md'`.
