@@ -1,6 +1,6 @@
 # LAI Events Calendar
 
-**Version 1.0.0** · GPL-2.0-or-later
+**Version 1.0.1** · GPL-2.0-or-later
 
 A calendar of A.A. events for the LAI site. Groups share an event, with a flyer, on a simple form. It waits for the office to approve it before anyone else sees it. Adapted, with thanks, from the Area 53 web team's **Area 53 Events Calendar 1.11.11**.
 

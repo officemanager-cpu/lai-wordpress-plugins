@@ -215,14 +215,15 @@ class CEC_Ics {
 		if ( '' === $gcal ) {
 			return '';
 		}
-		$out  = '<p class="cec-add-cal"><span class="cec-add-cal-label">' . esc_html__( 'Add to my calendar:', 'lai-events-calendar' ) . '</span> ';
+		// LAI 1.0.1: one clear button that opens the choices (works without JavaScript).
+		$out  = '<details class="cec-add-cal"><summary class="cec-btn cec-btn-secondary">' . esc_html__( 'Add to calendar', 'lai-events-calendar' ) . '</summary><div class="cec-add-cal-links">';
 		$out .= '<a href="' . esc_url( self::url( $id, $date ) ) . '" rel="nofollow" download>' . esc_html__( 'Apple / Outlook (.ics)', 'lai-events-calendar' ) . '</a> ';
 		$out .= '<a href="' . esc_url( $gcal ) . '" target="_blank" rel="noopener nofollow">' . esc_html__( 'Google Calendar', 'lai-events-calendar' )
 			. '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'lai-events-calendar' ) . '</span></a>';
 		if ( $repeating ) {
 			$out .= ' <a href="' . esc_url( self::url( $id, '', true ) ) . '" rel="nofollow" download>' . esc_html__( 'Every date (.ics)', 'lai-events-calendar' ) . '</a>';
 		}
-		return $out . '</p>';
+		return $out . '</div></details>';
 	}
 
 	/**

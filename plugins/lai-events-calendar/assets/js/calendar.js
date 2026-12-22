@@ -120,14 +120,14 @@
 			var addIcs  = data.ics && /^https?:\/\//i.test( data.ics );
 			var addGcal = data.gcal && /^https:\/\/calendar\.google\.com\//i.test( data.gcal );
 			if ( addIcs || addGcal ) {
-				var addCal = el( 'p', { 'class': 'cec-add-cal cec-modal-addcal' }, [ el( 'span', { 'class': 'cec-add-cal-label' }, 'Add to my calendar:' ), ' ' ] );
+				var addCal = el( 'div', { 'class': 'cec-add-cal-links' } );
 				if ( addIcs ) {
 					add( addCal, [ el( 'a', { href: data.ics, rel: 'nofollow', download: '' }, 'Apple / Outlook (.ics)' ), ' ' ] );
 				}
 				if ( addGcal ) {
 					add( addCal, el( 'a', { href: data.gcal, target: '_blank', rel: 'noopener nofollow' }, [ 'Google Calendar', srText( ' (opens in a new tab)' ) ] ) );
 				}
-				parts.push( addCal );
+				parts.push( el( 'details', { 'class': 'cec-add-cal cec-modal-addcal' }, [ el( 'summary', { 'class': 'cec-btn cec-btn-secondary' }, 'Add to calendar' ), addCal ] ) );
 			}
 			if ( data.register && /^(https?:\/\/|\/(?!\/))/i.test( data.register ) ) {
 				var regAttrs = { 'class': 'cec-btn cec-btn-primary wp-element-button cec-register-btn', href: data.register };

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       LAI Events Calendar
  * Description:       A calendar of A.A. events for Lancaster Area Intergroup. Groups share an event (with a flyer) on a simple form, check it over, and it waits for the office to approve it before it shows on the site.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Lancaster Area Intergroup (adapted from Area 53 Events Calendar 1.11.11)
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // -----------------------------------------------------------------------------
 // Constants
 // -----------------------------------------------------------------------------
-define( 'CEC_VERSION', '1.0.0' );
+define( 'CEC_VERSION', '1.0.1' );
 define( 'CEC_DEFAULT_NOTIFY', 'officemanager@lancasterareaintergroup.org' ); // Where new events are sent for review.
 define( 'CEC_PLUGIN_FILE', __FILE__ );
 define( 'CEC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );

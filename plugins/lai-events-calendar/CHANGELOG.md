@@ -1,5 +1,10 @@
 # Changelog: LAI Events Calendar
 
+## [1.0.1] - 2026-12-22
+
+### Changed
+- "Add to calendar" is now a button on each event's page and pop-up. It opens the Apple / Outlook and Google Calendar choices.
+
 ## [1.0.0] - 2026-12-22
 
 First LAI version, adapted from Area 53 Events Calendar 1.11.11.

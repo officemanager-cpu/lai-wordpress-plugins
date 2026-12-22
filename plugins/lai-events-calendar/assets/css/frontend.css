@@ -741,9 +741,13 @@ a.cec-submit-button:focus-visible { outline: 3px solid var(--cec-focus); outline
 .cec-photo-when { color: var(--cec-ink); font-weight: 600; }
 
 /* Add to calendar (event page and pop-up) */
-.cec-add-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; margin: 1rem 0 0; font-size: 0.9375rem; }
-.cec-add-cal-label { font-weight: 700; color: var(--cec-muted); }
-.cec-add-cal a { font-weight: 700; color: var(--cec-link); }
+.cec-add-cal { margin: 1rem 0 0; font-size: 0.9375rem; }
+.cec-add-cal summary { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; list-style: none; }
+.cec-add-cal summary::-webkit-details-marker { display: none; }
+.cec-add-cal summary::after { content: "\25BE"; }
+.cec-add-cal[open] summary::after { content: "\25B4"; }
+.cec-add-cal-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 0.75rem; }
+.cec-add-cal-links a { font-weight: 700; color: var(--cec-link); }
 .cec-modal-addcal { margin: 0 0 14px; }
 
 @media (max-width: 640px) {
